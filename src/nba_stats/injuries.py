@@ -6,9 +6,9 @@ from datetime import date
 
 import pandas as pd
 import requests
-from nba_api.stats.endpoints import boxscoresummaryv2, playergamelog
+from nba_api.stats.endpoints import boxscoresummaryv3, playergamelog
 
-from nba_stats.teams import team_tricode
+from nba_stats.teams import team_tricode, tricode_from_team_id
 from nba_stats.transform import injuries_to_legacy
 from nba_stats.utils import api_pause, current_season, normalize_game_id, to_dataframe
 
@@ -16,9 +16,28 @@ ESPN_INJURIES_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nb
 
 
 def get_game_inactives(game_id: str) -> pd.DataFrame:
-    """Fetch inactive/out players for a specific game."""
-    summary = boxscoresummaryv2.BoxScoreSummaryV2(game_id=game_id)
-    return to_dataframe(summary.inactive_players)
+    """Fetch inactive/out players for a specific game via BoxScoreSummaryV3."""
+    summary = boxscoresummaryv3.BoxScoreSummaryV3(game_id=game_id)
+    df = to_dataframe(summary.inactive_players)
+    if df.empty:
+        return df
+
+    out = df.copy()
+    # Normalize V3 camelCase columns to the legacy inactive schema used below.
+    if "PLAYER_NAME" not in out.columns:
+        first = out.get("firstName", out.get("FIRST_NAME", pd.Series("", index=out.index)))
+        last = out.get("familyName", out.get("FAMILY_NAME", pd.Series("", index=out.index)))
+        out["PLAYER_NAME"] = (
+            first.fillna("").astype(str).str.strip()
+            + " "
+            + last.fillna("").astype(str).str.strip()
+        ).str.strip()
+    if "TEAM_ABBREVIATION" not in out.columns:
+        team_ids = out.get("teamId", out.get("TEAM_ID", pd.Series(dtype=object)))
+        out["TEAM_ABBREVIATION"] = team_ids.map(tricode_from_team_id)
+    if "POSITION" not in out.columns:
+        out["POSITION"] = ""
+    return out
 
 
 def get_player_dnp_comments(
@@ -111,6 +130,9 @@ def get_daily_injuries(
                 if export_date is not None:
                     inactives["export_date"] = export_date.isoformat()
                 inactive_rows.append(inactives)
+            except Exception:
+                # One bad/missing summary should not abort the daily export.
+                pass
             finally:
                 api_pause()
 

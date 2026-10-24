@@ -11,6 +11,7 @@ import nba_stats._ssl  # noqa: F401  # OS cert store before any HTTPS
 from nba_stats import (
     get_boxscore,
     get_game_inactives,
+    get_odds_lines,
     get_scoreboard,
     get_season_schedule,
     get_standings,
@@ -58,9 +59,37 @@ def main() -> None:
         help="Season string, e.g. 2025-26",
     )
 
+    odds_parser = subparsers.add_parser(
+        "odds",
+        help="Print betting lines for a date and write odds.csv",
+    )
+    odds_parser.add_argument(
+        "--date",
+        default=date.today().strftime("%Y-%m-%d"),
+        help="Date in YYYY-MM-DD format (default: today)",
+    )
+    odds_parser.add_argument(
+        "--book",
+        default="DraftKings",
+        help="Preferred sportsbook name (default: DraftKings)",
+    )
+    odds_parser.add_argument(
+        "--lines",
+        action="store_true",
+        help="Use detailed odds_lines rows instead of the per-game summary",
+    )
+    odds_parser.add_argument(
+        "--output",
+        default=None,
+        help=(
+            f"CSV path (default: {DEFAULT_EXPORT_DIR / 'odds.csv'}; overwritten each run). "
+            "Use - to print only and skip writing a file."
+        ),
+    )
+
     export_parser = subparsers.add_parser(
         "export-daily",
-        help="Export daily CSVs (boxscores, injuries, lines, results)",
+        help="Export current CSVs into data/exports (boxscores upserted by date)",
     )
     export_parser.add_argument(
         "--date",
@@ -82,11 +111,7 @@ def main() -> None:
     export_parser.add_argument(
         "--output-dir",
         default=None,
-        help=(
-            f"For a single date: output directory "
-            f"(default: {DEFAULT_EXPORT_DIR}/YYYY-MM-DD). "
-            f"For a range: base directory that will contain dated subfolders."
-        ),
+        help=f"Flat output directory (default: {DEFAULT_EXPORT_DIR})",
     )
     export_parser.add_argument(
         "--no-espn-injuries",
@@ -106,7 +131,7 @@ def main() -> None:
     season_box_parser.add_argument(
         "--output-dir",
         default=None,
-        help=f"Output directory (default: {DEFAULT_EXPORT_DIR}/{{season}})",
+        help=f"Flat output directory (default: {DEFAULT_EXPORT_DIR})",
     )
 
     season_results_parser = subparsers.add_parser(
@@ -121,7 +146,7 @@ def main() -> None:
     season_results_parser.add_argument(
         "--output-dir",
         default=None,
-        help=f"Output directory (default: {DEFAULT_EXPORT_DIR}/{{season}})",
+        help=f"Flat output directory (default: {DEFAULT_EXPORT_DIR})",
     )
     season_results_parser.add_argument(
         "--no-odds",
@@ -141,7 +166,7 @@ def main() -> None:
     season_schedules_parser.add_argument(
         "--output-dir",
         default=None,
-        help=f"Output directory (default: {DEFAULT_EXPORT_DIR}/{{season}})",
+        help=f"Flat output directory (default: {DEFAULT_EXPORT_DIR})",
     )
     season_schedules_parser.add_argument(
         "--game-type",
@@ -184,6 +209,27 @@ def main() -> None:
         df = get_standings(season=args.season)
         print(df.to_string(index=False))
 
+    elif args.command == "odds":
+        year, month, day = map(int, args.date.split("-"))
+        details, summary = get_odds_lines(
+            preferred_book=args.book or None,
+            game_date=date(year, month, day),
+        )
+        df = details if args.lines else summary
+        if df.empty:
+            print(f"No odds found for {args.date}.")
+        else:
+            print(df.to_string(index=False))
+            if args.output != "-":
+                output_path = (
+                    Path(args.output)
+                    if args.output
+                    else DEFAULT_EXPORT_DIR / "odds.csv"
+                )
+                output_path.parent.mkdir(parents=True, exist_ok=True)
+                df.to_csv(output_path, index=False)
+                print(f"\nWrote {output_path}")
+
     elif args.command == "export-daily":
         if args.date_from or args.date_to:
             if not args.date_from or not args.date_to:
@@ -196,9 +242,13 @@ def main() -> None:
                 output_base=Path(args.output_dir) if args.output_dir else None,
                 include_espn_injuries=not args.no_espn_injuries,
             )
-            print(f"Exported {len(results)} day(s) from {args.date_from} through {args.date_to}:")
-            for export_date, paths in results.items():
-                print(f"  {export_date.isoformat()}: {paths['player_boxscores'].parent}")
+            last_paths = next(reversed(results.values()))
+            print(
+                f"Exported {len(results)} day(s) from {args.date_from} through {args.date_to} "
+                f"into {last_paths['player_boxscores'].parent}:"
+            )
+            for name, path in last_paths.items():
+                print(f"  {name}: {path}")
         else:
             game_date = args.date or date.today().strftime("%Y-%m-%d")
             year, month, day = map(int, game_date.split("-"))

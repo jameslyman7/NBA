@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pandas as pd
 
-DEFAULT_EXPORT_DIR = Path("data/exports")
+# Project-root data/exports (flat current files; no dated subfolders).
+DEFAULT_EXPORT_DIR = Path(__file__).resolve().parents[2] / "data" / "exports"
 API_REQUEST_DELAY = 0.6
 
 
@@ -70,4 +71,3 @@ def api_pause(seconds: float = API_REQUEST_DELAY) -> None:
     """Sleep between API calls to reduce throttling."""
     if seconds > 0:
         time.sleep(seconds)
-

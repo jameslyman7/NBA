@@ -227,14 +227,46 @@ def _parse_boxscore_date(value) -> date:
     raise ValueError(f"Unrecognized game date: {value!r}")
 
 
+def _lines_from_league_results(results: pd.DataFrame) -> dict[tuple[date, str], tuple[object, object]]:
+    """Map (game_date, team_tricode) -> (spread, total) from an existing league_results frame."""
+    lines: dict[tuple[date, str], tuple[object, object]] = {}
+    if results is None or results.empty:
+        return lines
+    if not {"Identifier", "Date"}.issubset(results.columns):
+        return lines
+
+    parsed = pd.to_datetime(results["Date"], errors="coerce")
+    for idx, row in results.iterrows():
+        stamp = parsed.loc[idx]
+        if pd.isna(stamp):
+            continue
+        team = str(row.get("Identifier") or "").strip()
+        if not team:
+            continue
+        spread = row.get("Spread")
+        total = row.get("Total")
+        if pd.isna(spread):
+            spread = None
+        if pd.isna(total):
+            total = None
+        lines[(stamp.date(), team)] = (spread, total)
+    return lines
+
+
 def build_season_league_results(
     season: str | None = None,
     include_odds: bool = True,
+    reuse_results: pd.DataFrame | None = None,
+    fresh_odds_by_date: dict[date, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     """
     Build a full-season league_results.csv using team game logs + ESPN lines.
 
     One row per team per game (30 * 82 = 2460 for a full regular season).
+
+    When reuse_results is provided, Spread/Total already on disk are kept and ESPN
+    is only fetched for dates still missing lines. fresh_odds_by_date overrides a
+    specific slate (e.g. today's live/ESPN pull from the daily export).
     """
     from nba_stats.boxscores import get_season_team_boxscores
     from nba_stats.odds import get_espn_odds_for_date
@@ -257,20 +289,45 @@ def build_season_league_results(
     games["_date"] = games["game_date"].map(_parse_boxscore_date)
 
     if include_odds:
+        reused = _lines_from_league_results(reuse_results) if reuse_results is not None else {}
+        fresh_odds_by_date = fresh_odds_by_date or {}
         odds_parts: list[pd.DataFrame] = []
         unique_dates = sorted(games["_date"].unique())
+
         for index, game_date in enumerate(unique_dates, start=1):
-            print(
-                f"Fetching ESPN odds {index}/{len(unique_dates)} ({game_date.isoformat()})...",
-                flush=True,
-            )
-            _, summary = get_espn_odds_for_date(game_date)
-            lines = _odds_summary_to_team_lines(summary)
+            day_teams = games.loc[games["_date"] == game_date, "team_tricode"].astype(str)
+            if game_date in fresh_odds_by_date:
+                lines = _odds_summary_to_team_lines(fresh_odds_by_date[game_date])
+            else:
+                has_all = all(
+                    (game_date, team) in reused
+                    and reused[(game_date, team)][0] is not None
+                    for team in day_teams
+                )
+                if has_all:
+                    lines = pd.DataFrame(
+                        [
+                            {
+                                "team_tricode": team,
+                                "spread": reused[(game_date, team)][0],
+                                "total": reused[(game_date, team)][1],
+                            }
+                            for team in day_teams
+                        ]
+                    )
+                else:
+                    print(
+                        f"Fetching ESPN odds {index}/{len(unique_dates)} ({game_date.isoformat()})...",
+                        flush=True,
+                    )
+                    _, summary = get_espn_odds_for_date(game_date)
+                    lines = _odds_summary_to_team_lines(summary)
+                    api_pause(0.2)
+
             if not lines.empty:
                 lines = lines.copy()
                 lines["_date"] = game_date
                 odds_parts.append(lines)
-            api_pause(0.2)
 
         if odds_parts:
             all_odds = pd.concat(odds_parts, ignore_index=True)

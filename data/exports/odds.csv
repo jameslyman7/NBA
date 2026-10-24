@@ -1,0 +1,9 @@
+game_id,home_team_id,away_team_id,home_tricode,away_tricode,home_spread,away_spread,home_spread_odds,away_spread_odds,over_total,under_total,over_odds,under_odds,home_moneyline,away_moneyline,sportsbook,espn_event_id
+,30,14,CHA,MIA,3.5,-3.5,-115.0,-105.0,229.5,229.5,-108.0,-112.0,120,-142,Draft Kings,401909853
+,5,17,CLE,BKN,-11.5,11.5,-108.0,-112.0,228.5,228.5,-115.0,-105.0,-500,380,Draft Kings,401909854
+,20,15,PHI,MIL,-11.5,11.5,-118.0,-102.0,234.5,234.5,-112.0,-108.0,-625,455,Draft Kings,401909855
+,4,27,CHI,WAS,-2.5,2.5,-112.0,-108.0,244.5,244.5,-110.0,-110.0,-130,110,Draft Kings,401909857
+,6,24,DAL,SAS,14.5,-14.5,-105.0,-115.0,229.5,229.5,-110.0,-110.0,600,-900,Draft Kings,401909858
+,1,10,ATL,HOU,1.5,-1.5,-120.0,100.0,227.5,227.5,-108.0,-112.0,-108,-112,Draft Kings,401909856
+,7,3,DEN,NOP,-11.5,11.5,-105.0,-115.0,239.5,239.5,-110.0,-110.0,-485,370,Draft Kings,401909859
+,21,9,PHX,GSW,-9.5,9.5,-110.0,-110.0,221.5,221.5,-112.0,-108.0,-395,310,Draft Kings,401909860
