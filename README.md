@@ -37,13 +37,14 @@ All current files live flat in `data/exports/` (no dated subfolders):
 |------|------------|---------|
 | `boxscores.csv` | **Upsert by Date** (`--date` / `--from`--`--to`) or full overwrite via season export | Player, Player ID, Pos, Team, Match up, Date, W/L, Min, Pts, ... FP |
 | `team_boxscores.csv` | **Upsert by Date** (same as player boxscores) | Team, Match up, Date, W/L, Min, Pts, Opp Pts, ... +/- |
-| `combined_injuries.csv` | Overwrite | Identifier, Pos, Player, Status |
+| `combined_injuries.csv` | Overwrite | Team, Date, Player, Pos, Status, Comments |
+| `combined_injuries_clean.csv` | Derived (same layout for NBA.xlsm) | Team, Date, Player, Pos, Status, Comments |
 | `league_results.csv` | **Season-to-date rebuild** on each daily export (reuses on-disk lines) | Identifier, Date, OPP, RESULT, ATS/OU, Spread, Total |
-| `odds_lines.csv` | Overwrite for **today only** (catch-up ranges skip; empty skips) | Full sportsbook lines by market |
-| `odds.csv` | Overwrite for **today only** via `export-daily` or `odds` CLI | One row per game with spread/total/moneyline |
+| `odds_lines.csv` | Always refreshed to **calendar today** at end of `export-daily` / `odds` | Full sportsbook lines by market |
+| `odds.csv` | Always refreshed to **calendar today** at end of `export-daily` / `odds` | One row per game with spread/total/moneyline |
 | `scoreboard.csv` | Overwrite | Daily scoreboard rows |
 
-Use either `--date` or `--from` / `--to` (not both). `--from` and `--to` must be used together.
+Use either `--date` or `--from` / `--to` (not both). A date with no games (or no final games yet) prints a note and leaves the box score files unchanged; injuries, league_results and today's odds still refresh. `--from` and `--to` must be used together.
 
 ### Python API
 
@@ -66,9 +67,62 @@ results = run_daily_export_range(
 )
 ```
 
+## Unattended update (scheduled)
+
+`update` is the hands-off version of `export-daily`, meant for Windows Task Scheduler:
+
+```bash
+uv run python -m nba_stats update              # catch up through yesterday
+uv run python -m nba_stats update --dry-run    # print the plan only
+uv run python -m nba_stats validate            # run the checks on data/exports
+```
+
+What one run does:
+
+1. **Plans the dates.** Reads `data/exports/.update_state.json` (`last_success_date`) and exports `last_success_date` .. yesterday, re-fetching the last good day too (`--overlap-days 1`) to pick up stat corrections and late ATS/OU. With no state file it starts from the newest `Date` in `boxscores.csv`. If already current, it only refreshes today's odds and ESPN injuries. Gaps longer than `--max-days` (21) are refused; use the season exports for those.
+2. **Exports** with retry and backoff (`--retries 3`, 30s / 60s ...), then writes `combined_injuries_clean.csv`.
+3. **Validates** before anything downstream sees the files:
+   - no duplicate `Player ID + Date` / `Team + Date`
+   - every team row has its opponent's row, and `Opp Pts` matches
+   - player `Pts` sum to team `Pts` for every team-game
+   - every final game on `scoreboard.csv` is in `team_boxscores.csv`
+   - injuries file not empty; clean file row count matches
+   - boxscores / team_boxscores / league_results never shrink vs. the last good run
+4. **On success** looks up today's first tip-off and logs a reminder for the manual Results_Ledger capture (below), then advances the state file. **On failure** restores the pre-run CSVs, keeps the bad set in `data/backups/failed/`, leaves the state alone (the next run retries the same dates), and exits non-zero.
+
+All CSV writes go through a temp file + rename, so a reader never sees a half-written file.
+
+| Exit code | Meaning |
+|-----------|---------|
+| 0 | OK |
+| 2 | Validation failed (CSVs rolled back) |
+| 3 | Export failed after retries (CSVs rolled back) |
+| 4 | Catch-up window too long |
+
+Logs: `logs/update_YYYY-MM-DD.log`.
+
+### Manual step: capture Todays_Slate into Results_Ledger
+
+Copying the new Todays_Slate entries into Results_Ledger stays **manual**, and it must be done **before tip-off of the first game on that day's schedule**, so the ledger records pre-game lines and ratings. Order: `update` → NBAUpdater loads results and today's odds → capture. Each successful `update` logs the deadline, e.g. `MANUAL STEP: ... before the first tip at 4:00 PM` (also saved as `first_tip_today` in the state file), and, if the first game has already started, notes that an uncaptured slate is now late (it can't see whether you already did the capture). Weekend and holiday slates can tip mid-morning, so check the time rather than assuming an evening start.
+
+### Task Scheduler
+
+Schedule: **at every startup (+5 min)**, **Thu–Sun 3:00 AM** and **Mon–Wed 12:00 PM** (local clock time, unaffected by daylight-saving changes). The startup trigger is the one that matters when the PC is off overnight: Windows' "run missed task" option proved unreliable after a full shutdown. Register it once from an elevated PowerShell in this folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\register_update_task.ps1
+```
+
+The task (`NBA Stats Update`) runs hidden whether or not you're logged on, and stops after an hour. Check `logs\update_YYYY-MM-DD.log` and the task's *Last Run Result* (exit codes above). Test it any time with `Start-ScheduledTask -TaskName 'NBA Stats Update'`.
+
+Before the Results_Ledger capture, run `update` by hand for the freshest odds and injuries.
+
 ## Other commands
 
 ```bash
+# Dates with games in a range (one YYYY-MM-DD per line; used by NBAUpdater's Python Runner)
+uv run python -m nba_stats game-days --from 2026-11-01 --to 2026-11-04
+
 # Today's scoreboard
 uv run python -m nba_stats scoreboard
 
@@ -82,7 +136,7 @@ uv run python -m nba_stats odds --output path/to/odds.csv
 uv run python -m nba_stats schedule --season 2026-27
 
 # League standings
-uv run python -m nba_stats standings
+uv run python -m nba_stats standings 
 
 # Single-game box score / inactives
 uv run python -m nba_stats boxscore 0022400001
@@ -110,6 +164,9 @@ src/nba_stats/
 ├── standings.py
 ├── teams.py           # Tricode mapping (LAC, NOP, etc.)
 ├── transform.py       # Legacy CSV schema transforms
+├── update.py          # Unattended catch-up + validate + rollback
+├── validate.py        # Validation gate for data/exports
+├── clean_combined_injuries.py  # combined_injuries_clean.csv
 └── utils.py
 
 data/exports/          # Flat current CSV output
@@ -119,7 +176,8 @@ data/exports/          # Flat current CSV output
 
 | Feature | Source |
 |---------|--------|
-| Player box scores | `PlayerGameLogs` (date filter) |
+| Player box scores (daily) | `BoxScoreTraditionalV3` per final game |
+| Player box scores (season) | `PlayerGameLogs` |
 | Team box scores | `LeagueGameLog` (team rows, date filter) |
 | Daily scoreboard | `ScoreboardV3` |
 | Spread / total / ML | NBA live odds (today) + ESPN odds (historical / future dates) |

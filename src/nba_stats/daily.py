@@ -48,7 +48,10 @@ def collect_daily_export(
 
     return DailyExport(
         export_date=export_date,
-        player_boxscores=get_daily_player_boxscores(export_date),
+        player_boxscores=get_daily_player_boxscores(
+            export_date,
+            game_ids=final_game_ids,
+        ),
         team_boxscores=get_daily_team_boxscores(export_date),
         injuries=get_daily_injuries(
             game_ids=final_game_ids,

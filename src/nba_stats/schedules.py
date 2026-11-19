@@ -25,6 +25,25 @@ def get_season_schedule(season: str | None = None) -> pd.DataFrame:
     return to_dataframe(endpoint.season_games)
 
 
+def get_game_dates(
+    start: date,
+    end: date,
+    season: str | None = None,
+) -> list[date]:
+    """Dates between start and end (inclusive) with at least one scheduled game.
+
+    One ScheduleLeagueV2 call for the season; preseason games are ignored.
+    """
+    raw = get_season_schedule(season=season or current_season(start))
+    if raw.empty:
+        return []
+    column = "gameDate" if "gameDate" in raw.columns else "gameDateEst"
+    if "gameLabel" in raw.columns:
+        raw = raw.loc[~raw["gameLabel"].fillna("").astype(str).str.lower().eq("preseason")]
+    days = pd.to_datetime(raw[column], errors="coerce", utc=True).dt.date.dropna()
+    return sorted({d for d in days if start <= d <= end})
+
+
 def build_season_schedules(
     season: str | None = None,
     game_types: list[str] | None = None,

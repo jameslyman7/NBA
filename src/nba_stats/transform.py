@@ -67,7 +67,8 @@ TEAM_BOXSCORE_COLUMNS = [
     "+/-",
 ]
 
-INJURY_COLUMNS = ["Identifier", "Pos", "Player", "Status"]
+# Matches NBA.xlsm combined_injuries / MONSTER layout (BeastyBoy).
+INJURY_COLUMNS = ["Team", "Date", "Player", "Pos", "Status", "Comments"]
 
 LEAGUE_RESULTS_COLUMNS = ["Identifier", "Date", "OPP", "RESULT", "ATS/OU", "Spread", "Total"]
 
@@ -118,6 +119,43 @@ def _pct(value) -> str | float:
     return round(numeric, 1)
 
 
+def _minutes_to_decimal(value) -> float:
+    """Convert V3 clock minutes (MM:SS) or numeric minutes to decimal minutes."""
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return 0.0
+    if isinstance(value, (int, float)):
+        return float(value)
+    text = str(value).strip()
+    if not text:
+        return 0.0
+    if ":" in text:
+        parts = text.split(":")
+        try:
+            if len(parts) == 2:
+                return int(parts[0]) + int(parts[1]) / 60.0
+            if len(parts) == 3:
+                return int(parts[0]) * 60.0 + int(parts[1]) + int(parts[2]) / 60.0
+        except ValueError:
+            return 0.0
+    try:
+        return float(text)
+    except ValueError:
+        return 0.0
+
+
+def _fantasy_points(pts, reb, ast, stl, blk, tov) -> float:
+    """NBA.com fantasy points: PTS + 1.2*REB + 1.5*AST + 3*STL + 3*BLK - TOV."""
+    return round(
+        float(pts or 0)
+        + 1.2 * float(reb or 0)
+        + 1.5 * float(ast or 0)
+        + 3.0 * float(stl or 0)
+        + 3.0 * float(blk or 0)
+        - float(tov or 0),
+        1,
+    )
+
+
 def _matchup_label(matchup: str) -> str:
     """Convert API matchup strings to legacy 'ATL @ MIA' / 'BOS vs. ORL' style."""
     text = str(matchup).strip()
@@ -132,6 +170,27 @@ def _matchup_label(matchup: str) -> str:
         if len(parts) >= 3 and parts[1] == "@":
             return f"{parts[0]} @ {parts[2]}"
     return text
+
+
+def _drop_zero_minute_duplicates(boxscores: pd.DataFrame) -> pd.DataFrame:
+    """Drop a 0-minute extra line when that player already played on the same date.
+
+    PlayerGameLogs sometimes returns one player twice for a single game: the
+    real box score, plus a 0-minute line credited to the opponent. The
+    workbook key is Player ID + Date, so that extra line cannot be kept.
+    A player whose only line that day is 0 minutes is left unchanged.
+    """
+    if boxscores.empty:
+        return boxscores
+
+    minutes = pd.to_numeric(boxscores["Min"], errors="coerce").fillna(0)
+    played_that_day = (
+        (minutes > 0)
+        .groupby([boxscores["Player ID"], boxscores["Date"]], sort=False)
+        .transform("any")
+    )
+    keep = ~(played_that_day & (minutes <= 0))
+    return boxscores.loc[keep].reset_index(drop=True)
 
 
 def player_logs_to_boxscores(df: pd.DataFrame) -> pd.DataFrame:
@@ -180,6 +239,89 @@ def player_logs_to_boxscores(df: pd.DataFrame) -> pd.DataFrame:
             "PF": df.get("PF", ""),
             "+/-": df.get("PLUS_MINUS", ""),
             "FP": df.get("NBA_FANTASY_PTS", ""),
+        }
+    )
+    return _drop_zero_minute_duplicates(out[PLAYER_BOXSCORE_COLUMNS])
+
+
+def traditional_v3_players_to_boxscores(
+    players: pd.DataFrame,
+    *,
+    game_date: date,
+    team_meta: pd.DataFrame,
+) -> pd.DataFrame:
+    """
+    Map BoxScoreTraditionalV3 player_stats to the legacy boxscores.csv schema.
+
+    team_meta should include team_tricode, matchup, and wl (from get_daily_games).
+    Only players with minutes played are kept (DNP/inactive rows dropped).
+    """
+    if players.empty:
+        return pd.DataFrame(columns=PLAYER_BOXSCORE_COLUMNS)
+
+    df = players.copy()
+    df["_min"] = df.get("minutes", "").map(_minutes_to_decimal)
+    df = df.loc[df["_min"] > 0].reset_index(drop=True)
+    if df.empty:
+        return pd.DataFrame(columns=PLAYER_BOXSCORE_COLUMNS)
+
+    meta_cols = [c for c in ("team_tricode", "matchup", "wl") if c in team_meta.columns]
+    if meta_cols and "teamTricode" in df.columns and not team_meta.empty:
+        meta = team_meta[meta_cols].drop_duplicates("team_tricode", keep="last")
+        df = df.merge(meta, left_on="teamTricode", right_on="team_tricode", how="left")
+    else:
+        df["matchup"] = ""
+        df["wl"] = ""
+
+    first = df.get("firstName", "").fillna("").astype(str).str.strip()
+    last = df.get("familyName", "").fillna("").astype(str).str.strip()
+    names = (first + " " + last).str.strip()
+
+    if "POSITION" in df.columns:
+        positions = df["POSITION"].fillna("").astype(str)
+    else:
+        positions = df.get("position", "").fillna("").astype(str)
+
+    pts = pd.to_numeric(df.get("points"), errors="coerce").fillna(0)
+    reb = pd.to_numeric(df.get("reboundsTotal"), errors="coerce").fillna(0)
+    ast = pd.to_numeric(df.get("assists"), errors="coerce").fillna(0)
+    stl = pd.to_numeric(df.get("steals"), errors="coerce").fillna(0)
+    blk = pd.to_numeric(df.get("blocks"), errors="coerce").fillna(0)
+    tov = pd.to_numeric(df.get("turnovers"), errors="coerce").fillna(0)
+
+    out = pd.DataFrame(
+        {
+            "Player": names.to_numpy(),
+            "Player ID": pd.to_numeric(df.get("personId"), errors="coerce").to_numpy(),
+            "Pos": positions.to_numpy(),
+            "Team": df.get("teamTricode", "").fillna("").astype(str).to_numpy(),
+            "Match up": df.get("matchup", "").fillna("").astype(str).map(_matchup_label).to_numpy(),
+            "Date": _format_boxscore_date(game_date),
+            "W/L": df.get("wl", "").fillna("").astype(str).to_numpy(),
+            "Min": df["_min"].round(6).to_numpy(),
+            "Pts": pts.astype(int).to_numpy(),
+            "FGM": pd.to_numeric(df.get("fieldGoalsMade"), errors="coerce").fillna(0).astype(int).to_numpy(),
+            "FGA": pd.to_numeric(df.get("fieldGoalsAttempted"), errors="coerce").fillna(0).astype(int).to_numpy(),
+            "FG%": pd.to_numeric(df.get("fieldGoalsPercentage"), errors="coerce").map(_pct).to_numpy(),
+            "3PM": pd.to_numeric(df.get("threePointersMade"), errors="coerce").fillna(0).astype(int).to_numpy(),
+            "3PA": pd.to_numeric(df.get("threePointersAttempted"), errors="coerce").fillna(0).astype(int).to_numpy(),
+            "3P%": pd.to_numeric(df.get("threePointersPercentage"), errors="coerce").map(_pct).to_numpy(),
+            "FTM": pd.to_numeric(df.get("freeThrowsMade"), errors="coerce").fillna(0).astype(int).to_numpy(),
+            "FTA": pd.to_numeric(df.get("freeThrowsAttempted"), errors="coerce").fillna(0).astype(int).to_numpy(),
+            "FT%": pd.to_numeric(df.get("freeThrowsPercentage"), errors="coerce").map(_pct).to_numpy(),
+            "OREB": pd.to_numeric(df.get("reboundsOffensive"), errors="coerce").fillna(0).astype(int).to_numpy(),
+            "DREB": pd.to_numeric(df.get("reboundsDefensive"), errors="coerce").fillna(0).astype(int).to_numpy(),
+            "REB": reb.astype(int).to_numpy(),
+            "AST": ast.astype(int).to_numpy(),
+            "STL": stl.astype(int).to_numpy(),
+            "BLK": blk.astype(int).to_numpy(),
+            "TOV": tov.astype(int).to_numpy(),
+            "PF": pd.to_numeric(df.get("foulsPersonal"), errors="coerce").fillna(0).astype(int).to_numpy(),
+            "+/-": pd.to_numeric(df.get("plusMinusPoints"), errors="coerce").fillna(0).astype(int).to_numpy(),
+            "FP": [
+                _fantasy_points(p, r, a, s, b, t)
+                for p, r, a, s, b, t in zip(pts, reb, ast, stl, blk, tov, strict=True)
+            ],
         }
     )
     return out[PLAYER_BOXSCORE_COLUMNS]
@@ -238,25 +380,38 @@ def team_logs_to_boxscores(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def injuries_to_legacy(df: pd.DataFrame) -> pd.DataFrame:
-    """Ensure injury rows use Identifier, Pos, Player, Status columns."""
+    """Ensure injury rows use Team, Date, Player, Pos, Status, Comments columns."""
     if df.empty:
         return pd.DataFrame(columns=INJURY_COLUMNS)
 
     out = df.copy()
-    if "Identifier" not in out.columns and "team_tricode" in out.columns:
-        out["Identifier"] = out["team_tricode"]
-    if "Identifier" not in out.columns and "team" in out.columns:
-        out["Identifier"] = out["team"].map(team_tricode)
-
     rename_map = {
+        "Identifier": "Team",
+        "team_tricode": "Team",
+        "TEAM_ABBREVIATION": "Team",
         "position": "Pos",
         "POSITION": "Pos",
         "player": "Player",
         "PLAYER": "Player",
+        "PLAYER_NAME": "Player",
         "status": "Status",
         "STATUS": "Status",
+        "injured_date": "Date",
+        "Injured Date": "Date",
+        "InjuredDate": "Date",
+        "date": "Date",
+        "comment": "Comments",
+        "Comment": "Comments",
+        "shortComment": "Comments",
+        "longComment": "Comments",
     }
     out = out.rename(columns=rename_map)
+
+    if "Team" not in out.columns and "team" in out.columns:
+        out["Team"] = out["team"].map(team_tricode)
+
+    if "Date" in out.columns:
+        out["Date"] = out["Date"].map(_format_boxscore_date)
 
     for column in INJURY_COLUMNS:
         if column not in out.columns:

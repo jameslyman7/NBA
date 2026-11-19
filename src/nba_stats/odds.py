@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import requests
@@ -12,11 +13,22 @@ from nba_api.live.nba.endpoints.odds import Odds
 from nba_stats.teams import normalize_espn_tricode, tricode_from_team_id
 from nba_stats.utils import api_pause, normalize_game_id, parse_game_date
 
+_ET = ZoneInfo("America/New_York")
+
 ESPN_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
 ESPN_ODDS_URL = (
     "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba"
     "/events/{event_id}/competitions/{competition_id}/odds"
 )
+ESPN_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/120.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Referer": "https://www.espn.com/",
+}
 
 
 def _pick_book(books: list[dict[str, Any]], preferred_book: str | None) -> dict[str, Any] | None:
@@ -140,6 +152,72 @@ def _pick_espn_provider(
     return items[0]
 
 
+def _espn_event_et_date(event: dict[str, Any]) -> date | None:
+    """Return the America/New_York calendar date for an ESPN event tipoff."""
+    raw = event.get("date")
+    if not raw:
+        return None
+    try:
+        stamp = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=timezone.utc)
+    return stamp.astimezone(_ET).date()
+
+
+def _fetch_espn_scoreboard_events(
+    export_date: date,
+    timeout: int,
+) -> list[dict[str, Any]]:
+    """
+    Load ESPN scoreboard events for a calendar date (NBA / ET day).
+
+    Early morning, ESPN's default board can still show the previous night's slate.
+    Prefer ?dates=YYYYMMDD, fall back to an empty-body retry without dates, then
+    keep only events whose tipoff falls on export_date in US/Eastern.
+    """
+    query_plans: list[dict[str, str] | None] = [
+        {"dates": export_date.strftime("%Y%m%d")},
+    ]
+    # Adjacent ESPN day keys sometimes hold late-night / early-UTC tipoffs.
+    query_plans.append({"dates": (export_date - timedelta(days=1)).strftime("%Y%m%d")})
+    query_plans.append({"dates": (export_date + timedelta(days=1)).strftime("%Y%m%d")})
+    if export_date == date.today():
+        query_plans.append(None)
+
+    seen_ids: set[str] = set()
+    events: list[dict[str, Any]] = []
+    last_error: Exception | None = None
+
+    for params in query_plans:
+        try:
+            scoreboard = requests.get(
+                ESPN_SCOREBOARD_URL,
+                params=params,
+                headers=ESPN_HEADERS,
+                timeout=timeout,
+            )
+            scoreboard.raise_for_status()
+            if not scoreboard.content:
+                continue
+            for event in scoreboard.json().get("events", []) or []:
+                event_id = str(event.get("id") or "")
+                if not event_id or event_id in seen_ids:
+                    continue
+                if _espn_event_et_date(event) != export_date:
+                    continue
+                seen_ids.add(event_id)
+                events.append(event)
+        except (OSError, ValueError, requests.RequestException) as exc:
+            last_error = exc
+            continue
+
+    if not events and last_error is not None:
+        raise last_error
+    return events
+
+
 def get_espn_odds_for_date(
     game_date: date | datetime | str,
     preferred_book: str | None = "DraftKings",
@@ -149,20 +227,19 @@ def get_espn_odds_for_date(
     Fetch closing/current lines from ESPN for a specific date.
 
     Used when the NBA live odds feed has no data (historical dates / offseason).
+    Events are filtered to the US/Eastern calendar date so early-morning pulls
+    do not keep yesterday's slate.
     """
     export_date = parse_game_date(game_date)
-    date_key = export_date.strftime("%Y%m%d")
 
     try:
-        scoreboard = requests.get(
-            ESPN_SCOREBOARD_URL,
-            params={"dates": date_key},
-            timeout=timeout,
-        )
-        scoreboard.raise_for_status()
-        events = scoreboard.json().get("events", [])
+        events = _fetch_espn_scoreboard_events(export_date, timeout=timeout)
     except (OSError, ValueError, requests.RequestException) as exc:
         print(f"Warning: ESPN scoreboard odds unavailable ({exc}); continuing with empty odds.")
+        return pd.DataFrame(), pd.DataFrame()
+
+    if not events:
+        print(f"Warning: no ESPN events for {export_date.isoformat()}; continuing with empty odds.")
         return pd.DataFrame(), pd.DataFrame()
 
     detail_rows: list[dict[str, Any]] = []
@@ -185,18 +262,27 @@ def get_espn_odds_for_date(
         event_id = event.get("id")
         competition_id = competition.get("id") or event_id
 
+        book = None
         api_pause(0.35)
         try:
             odds_response = requests.get(
                 ESPN_ODDS_URL.format(event_id=event_id, competition_id=competition_id),
+                headers=ESPN_HEADERS,
                 timeout=timeout,
             )
             odds_response.raise_for_status()
-            items = odds_response.json().get("items", [])
+            if odds_response.content:
+                book = _pick_espn_provider(
+                    odds_response.json().get("items", []),
+                    preferred_book,
+                )
         except (OSError, ValueError, requests.RequestException):
-            continue
+            book = None
 
-        book = _pick_espn_provider(items, preferred_book)
+        # Scoreboard-embedded odds are a fallback (often missing moneyline / juice).
+        if book is None:
+            book = _pick_espn_provider(competition.get("odds") or [], preferred_book)
+
         if book is None:
             continue
 

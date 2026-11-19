@@ -176,6 +176,53 @@ def main() -> None:
         help="Optional gameLabel filter; repeatable (e.g. --game-type Preseason)",
     )
 
+    update_parser = subparsers.add_parser(
+        "update",
+        help="Unattended catch-up export + clean injuries + validation (for Task Scheduler)",
+    )
+    update_parser.add_argument(
+        "--through",
+        default=None,
+        help="Last game date to export, YYYY-MM-DD (default: yesterday)",
+    )
+    update_parser.add_argument(
+        "--overlap-days",
+        type=int,
+        default=1,
+        help="Re-export this many already-good days to pick up stat corrections (default: 1)",
+    )
+    update_parser.add_argument(
+        "--max-days",
+        type=int,
+        default=21,
+        help="Refuse catch-up windows longer than this (default: 21)",
+    )
+    update_parser.add_argument("--retries", type=int, default=3, help="Attempts per export step (default: 3)")
+    update_parser.add_argument(
+        "--output-dir",
+        default=None,
+        help=f"Flat output directory (default: {DEFAULT_EXPORT_DIR})",
+    )
+    update_parser.add_argument("--no-espn-injuries", action="store_true", help="Skip ESPN league injury report")
+    update_parser.add_argument("--dry-run", action="store_true", help="Print the plan and exit")
+
+    game_days_parser = subparsers.add_parser(
+        "game-days",
+        help="Print the dates (YYYY-MM-DD, one per line) that have NBA games",
+    )
+    game_days_parser.add_argument("--from", dest="date_from", required=True, help="Start date YYYY-MM-DD")
+    game_days_parser.add_argument("--to", dest="date_to", required=True, help="End date YYYY-MM-DD")
+
+    validate_parser = subparsers.add_parser(
+        "validate",
+        help="Run the validation checks against data/exports and exit non-zero on errors",
+    )
+    validate_parser.add_argument(
+        "--output-dir",
+        default=None,
+        help=f"Flat output directory (default: {DEFAULT_EXPORT_DIR})",
+    )
+
     args = parser.parse_args()
 
     if args.command == "schedule":
@@ -287,6 +334,39 @@ def main() -> None:
         )
         print(f"Exported {len(df)} schedule rows for {args.season}:")
         print(f"  {path}")
+
+    elif args.command == "update":
+        from nba_stats.update import run_update, setup_logging
+
+        log_path = setup_logging()
+        print(f"Logging to {log_path}", flush=True)
+        raise SystemExit(
+            run_update(
+                export_dir=Path(args.output_dir) if args.output_dir else None,
+                through=date.fromisoformat(args.through) if args.through else None,
+                overlap_days=args.overlap_days,
+                max_days=args.max_days,
+                retries=args.retries,
+                include_espn_injuries=not args.no_espn_injuries,
+                dry_run=args.dry_run,
+            )
+        )
+
+    elif args.command == "game-days":
+        from nba_stats.schedules import get_game_dates
+
+        for day in get_game_dates(date.fromisoformat(args.date_from), date.fromisoformat(args.date_to)):
+            print(day.isoformat())
+
+    elif args.command == "validate":
+        from nba_stats.validate import validate_exports
+
+        # Standalone checks only: the "files never shrink" comparison belongs to
+        # `update`, whose state file is stale when exports are run by hand.
+        export_dir = Path(args.output_dir) if args.output_dir else DEFAULT_EXPORT_DIR
+        report = validate_exports(export_dir)
+        print(report.summary())
+        raise SystemExit(0 if report.ok else 2)
 
 
 if __name__ == "__main__":

@@ -9,8 +9,15 @@ import pandas as pd
 
 from nba_stats.boxscores import get_season_player_boxscores, get_season_team_boxscores
 from nba_stats.daily import DailyExport, collect_daily_export
+from nba_stats.odds import get_odds_lines
 from nba_stats.schedules import build_season_league_results, build_season_schedules
-from nba_stats.utils import DEFAULT_EXPORT_DIR, api_pause, current_season, parse_game_date
+from nba_stats.utils import (
+    DEFAULT_EXPORT_DIR,
+    api_pause,
+    atomic_to_csv,
+    current_season,
+    parse_game_date,
+)
 
 # Flat files under data/exports/. Player/team boxscores are upserted by Date;
 # league_results is rebuilt season-to-date on each daily export; other files overwrite.
@@ -39,6 +46,34 @@ def _load_existing_csv(path: Path) -> pd.DataFrame | None:
         return None
 
 
+def write_current_odds_csv(
+    output_dir: Path | str,
+    *,
+    details: pd.DataFrame | None = None,
+    summary: pd.DataFrame | None = None,
+) -> dict[str, Path]:
+    """
+    Overwrite odds.csv / odds_lines.csv with the current calendar day's slate.
+
+    Morning catch-up exports often target yesterday; this still refreshes today's
+    lines so NBAUpdater does not keep a stale odds file.
+    """
+    target_dir = Path(output_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    if details is None or summary is None:
+        details, summary = get_odds_lines(game_date=date.today())
+    written: dict[str, Path] = {}
+    if summary is not None and not summary.empty:
+        path = target_dir / DAILY_FILES["odds_summary"]
+        atomic_to_csv(summary, path)
+        written["odds_summary"] = path
+    if details is not None and not details.empty:
+        path = target_dir / DAILY_FILES["odds_lines"]
+        atomic_to_csv(details, path)
+        written["odds_lines"] = path
+    return written
+
+
 def refresh_season_league_results_csv(
     output_dir: Path | str,
     season: str | None = None,
@@ -56,7 +91,7 @@ def refresh_season_league_results_csv(
         reuse_results=reuse,
         fresh_odds_by_date=fresh_odds_by_date,
     )
-    df.to_csv(path, index=False)
+    atomic_to_csv(df, path)
     return df, path
 
 
@@ -74,31 +109,31 @@ def upsert_csv_by_date(path: Path, new_rows: pd.DataFrame, date_column: str = "D
     path.parent.mkdir(parents=True, exist_ok=True)
     if new_rows is None or new_rows.empty:
         if not path.exists():
-            pd.DataFrame(new_rows).to_csv(path, index=False)
+            atomic_to_csv(pd.DataFrame(new_rows), path)
         return path
 
     if not path.exists():
-        new_rows.to_csv(path, index=False)
+        atomic_to_csv(new_rows, path)
         return path
 
     existing = pd.read_csv(path)
     if existing.empty or date_column not in existing.columns:
-        new_rows.to_csv(path, index=False)
+        atomic_to_csv(new_rows, path)
         return path
     if date_column not in new_rows.columns:
-        new_rows.to_csv(path, index=False)
+        atomic_to_csv(new_rows, path)
         return path
 
     new_dates = set(_normalize_date_series(new_rows[date_column]).dropna())
     if not new_dates:
-        new_rows.to_csv(path, index=False)
+        atomic_to_csv(new_rows, path)
         return path
 
     keep_mask = ~_normalize_date_series(existing[date_column]).isin(new_dates)
     combined = pd.concat([existing.loc[keep_mask], new_rows], ignore_index=True)
     sort_key = _normalize_date_series(combined[date_column])
     combined = combined.assign(_sort=sort_key).sort_values("_sort", kind="stable").drop(columns=["_sort"])
-    combined.to_csv(path, index=False)
+    atomic_to_csv(combined, path)
     return path
 
 
@@ -144,7 +179,7 @@ def export_daily_csv(
                 if path.exists():
                     written[key] = path
                 continue
-            df.to_csv(path, index=False)
+            atomic_to_csv(df, path)
             written[key] = path
             continue
 
@@ -152,8 +187,14 @@ def export_daily_csv(
         if key in UPSERT_KEYS:
             upsert_csv_by_date(path, df)
         else:
-            df.to_csv(path, index=False)
+            atomic_to_csv(df, path)
         written[key] = path
+
+    # NBAUpdater / Access read the clean injuries file; keep it in step.
+    if "injuries" in written:
+        from nba_stats.clean_combined_injuries import clean_injuries
+
+        written["injuries_clean"] = clean_injuries(output_dir)
 
     return written
 
@@ -165,6 +206,7 @@ def run_daily_export(
     *,
     refresh_league_results: bool = True,
     write_odds: bool | None = None,
+    refresh_todays_odds: bool = True,
 ) -> tuple[DailyExport, dict[str, Path]]:
     """Collect and export daily NBA data in one call."""
     export_date = parse_game_date(game_date)
@@ -173,7 +215,15 @@ def run_daily_export(
         game_date=export_date,
         include_espn_injuries=include_espn_injuries,
     )
-    # Only refresh flat odds files when exporting today's slate (or caller forces it).
+    games = export.scoreboard
+    if games is None or games.empty:
+        print(f"No NBA games on {export_date.isoformat()}; player and team box score files unchanged.",
+              flush=True)
+    elif export.player_boxscores is None or export.player_boxscores.empty:
+        print(f"No final games yet on {export_date.isoformat()}; player and team box score files unchanged.",
+              flush=True)
+
+    # Do not let a historical export_date overwrite odds.csv with that day's lines.
     if write_odds is None:
         write_odds = export_date == date.today()
     paths = export_daily_csv(
@@ -193,6 +243,16 @@ def run_daily_export(
         )
         export.league_results = league_df
         paths["league_results"] = league_path
+
+    # Always leave odds.csv on the current calendar slate (morning --date=yesterday
+    # workflow still needs today's lines for NBAUpdater).
+    if refresh_todays_odds:
+        if export_date == date.today() and write_odds:
+            # Already wrote today's odds from this export.
+            pass
+        else:
+            print("Refreshing today's odds.csv...", flush=True)
+            paths.update(write_current_odds_csv(target_dir))
     return export, paths
 
 
@@ -207,8 +267,9 @@ def run_daily_export_range(
     flat output directory.
 
     Player and team boxscores are upserted per day. league_results is rebuilt
-    once at the end for the full season-to-date. Odds files are only written
-    when the range includes today. Injuries/scoreboard reflect the last day.
+    once at the end for the full season-to-date. odds.csv is refreshed to the
+    current calendar day's slate once at the end. Injuries/scoreboard reflect
+    the last day.
     """
     start = parse_game_date(start_date)
     end = parse_game_date(end_date)
@@ -226,7 +287,8 @@ def run_daily_export_range(
             output_dir=target_dir,
             include_espn_injuries=include_espn_injuries,
             refresh_league_results=False,
-            write_odds=(current == date.today()),
+            write_odds=False,
+            refresh_todays_odds=False,
         )
         if not export.odds_summary.empty:
             last_odds[current] = export.odds_summary
@@ -242,8 +304,11 @@ def run_daily_export_range(
         season=season,
         fresh_odds_by_date=last_odds or None,
     )
+    print("Refreshing today's odds.csv...", flush=True)
+    odds_paths = write_current_odds_csv(target_dir)
     for paths in results.values():
         paths["league_results"] = league_path
+        paths.update(odds_paths)
     return results
 
 
@@ -271,8 +336,8 @@ def run_season_boxscores_export(
         "player_boxscores": target_dir / "boxscores.csv",
         "team_boxscores": target_dir / "team_boxscores.csv",
     }
-    player_df.to_csv(paths["player_boxscores"], index=False)
-    team_df.to_csv(paths["team_boxscores"], index=False)
+    atomic_to_csv(player_df, paths["player_boxscores"])
+    atomic_to_csv(team_df, paths["team_boxscores"])
     return paths
 
 
@@ -292,7 +357,7 @@ def run_season_league_results_export(
 
     df = build_season_league_results(season=season, include_odds=include_odds)
     path = target_dir / "league_results.csv"
-    df.to_csv(path, index=False)
+    atomic_to_csv(df, path)
     return df, path
 
 
@@ -312,5 +377,5 @@ def run_season_schedules_export(
 
     df = build_season_schedules(season=season, game_types=game_types)
     path = target_dir / "schedules.csv"
-    df.to_csv(path, index=False)
+    atomic_to_csv(df, path)
     return df, path

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 from datetime import date, datetime
 from pathlib import Path
@@ -71,3 +72,17 @@ def api_pause(seconds: float = API_REQUEST_DELAY) -> None:
     """Sleep between API calls to reduce throttling."""
     if seconds > 0:
         time.sleep(seconds)
+
+
+def atomic_to_csv(df: pd.DataFrame, path: Path | str, **kwargs) -> Path:
+    """
+    Write df to path via a temp file + rename, so readers (NBAUpdater, Excel)
+    never see a half-written CSV. Defaults to index=False.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    kwargs.setdefault("index", False)
+    tmp = path.with_name(path.name + ".tmp")
+    df.to_csv(tmp, **kwargs)
+    os.replace(tmp, path)
+    return path

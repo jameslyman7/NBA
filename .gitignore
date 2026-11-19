@@ -1,0 +1,7 @@
+# Unattended update (nba_stats update): machine-local state, logs, backups
+logs/
+data/backups/
+data/exports/.update_state.json
+data/exports/*.tmp
+__pycache__/
+.venv/

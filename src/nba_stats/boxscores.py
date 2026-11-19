@@ -15,8 +15,12 @@ from nba_api.stats.endpoints import (
 )
 from nba_api.stats.library.parameters import PlayerOrTeamAbbreviation
 
-from nba_stats.transform import player_logs_to_boxscores, team_logs_to_boxscores
-from nba_stats.utils import api_pause, current_season, to_dataframe
+from nba_stats.transform import (
+    player_logs_to_boxscores,
+    team_logs_to_boxscores,
+    traditional_v3_players_to_boxscores,
+)
+from nba_stats.utils import api_pause, current_season, normalize_game_id, to_dataframe
 
 
 def _nba_date_filter(value: date) -> str:
@@ -88,23 +92,60 @@ def get_season_player_boxscores(
 def get_daily_player_boxscores(
     game_date: date,
     season: str | None = None,
+    game_ids: list[str] | None = None,
 ) -> pd.DataFrame:
     """
     Fetch player box scores for a single date in legacy boxscores.csv format.
 
-    Uses PlayerGameLogs with a date filter (same stats as nba.com/stats player box scores),
-    enriched with roster positions from PlayerIndex.
+    Uses BoxScoreTraditionalV3 per final game (more accurate than PlayerGameLogs,
+    which can mis-attribute free throws). Roster Pos comes from PlayerIndex;
+    Match up / W/L come from the day scoreboard.
     """
+    from nba_stats.schedules import get_daily_games, get_final_game_ids
+
     season = season or current_season(game_date)
-    date_filter = _nba_date_filter(game_date)
-    endpoint = playergamelogs.PlayerGameLogs(
-        season_nullable=season,
-        season_type_nullable="Regular Season",
-        date_from_nullable=date_filter,
-        date_to_nullable=date_filter,
-    )
-    raw = _with_positions(to_dataframe(endpoint.player_game_logs), season)
-    return player_logs_to_boxscores(raw)
+    ids = [normalize_game_id(g) for g in (game_ids if game_ids is not None else get_final_game_ids(game_date))]
+    if not ids:
+        return traditional_v3_players_to_boxscores(
+            pd.DataFrame(),
+            game_date=game_date,
+            team_meta=pd.DataFrame(),
+        )
+
+    team_meta = get_daily_games(game_date)
+    positions = get_player_position_map(season)
+    frames: list[pd.DataFrame] = []
+    for index, game_id in enumerate(ids):
+        if index:
+            api_pause()
+        try:
+            traditional = boxscoretraditionalv3.BoxScoreTraditionalV3(game_id=game_id)
+            raw = to_dataframe(traditional.player_stats)
+        except Exception:
+            continue
+        if raw.empty:
+            continue
+        if "personId" in raw.columns:
+            raw = raw.copy()
+            v3_pos = raw.get("position", pd.Series("", index=raw.index)).fillna("").astype(str)
+            mapped = raw["personId"].map(positions) if positions else pd.Series(pd.NA, index=raw.index)
+            raw["POSITION"] = mapped.where(mapped.notna() & (mapped.astype(str).str.len() > 0), v3_pos)
+            raw["POSITION"] = raw["POSITION"].fillna("").astype(str)
+        frames.append(
+            traditional_v3_players_to_boxscores(
+                raw,
+                game_date=game_date,
+                team_meta=team_meta,
+            )
+        )
+
+    if not frames:
+        return traditional_v3_players_to_boxscores(
+            pd.DataFrame(),
+            game_date=game_date,
+            team_meta=pd.DataFrame(),
+        )
+    return pd.concat(frames, ignore_index=True)
 
 
 def get_season_team_boxscores(

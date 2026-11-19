@@ -11,7 +11,8 @@ import requests
 from nba_api.stats.endpoints import boxscoresummaryv3, playergamelog
 
 from nba_stats.boxscores import get_player_position_map
-from nba_stats.teams import team_tricode, tricode_from_team_id
+from nba_stats.odds import ESPN_HEADERS
+from nba_stats.teams import normalize_espn_tricode, team_tricode, tricode_from_team_id
 from nba_stats.transform import injuries_to_legacy
 from nba_stats.utils import api_pause, current_season, normalize_game_id, to_dataframe
 
@@ -65,15 +66,29 @@ def get_espn_injury_report(timeout: int = 30) -> pd.DataFrame:
 
     Returns a DataFrame compatible with the legacy combined_injuries.csv schema.
     """
-    response = requests.get(ESPN_INJURIES_URL, timeout=timeout)
+    response = requests.get(
+        ESPN_INJURIES_URL,
+        headers=ESPN_HEADERS,
+        timeout=timeout,
+    )
     response.raise_for_status()
     payload = response.json()
 
     rows: list[dict[str, str]] = []
     for team_block in payload.get("injuries", []):
-        team_info = team_block.get("team", {})
-        team_name = team_info.get("displayName") or team_info.get("name") or ""
-        identifier = team_tricode(team_name)
+        # Current ESPN shape: team name on the block (displayName). Older shape
+        # nested team under team_block["team"].
+        team_info = team_block.get("team") or {}
+        team_name = (
+            team_block.get("displayName")
+            or team_info.get("displayName")
+            or team_info.get("name")
+            or ""
+        )
+        abbr = (team_info.get("abbreviation") or "").strip()
+        identifier = (
+            normalize_espn_tricode(abbr) if abbr else team_tricode(str(team_name))
+        )
 
         for injury in team_block.get("injuries", []):
             athlete = injury.get("athlete", {})
@@ -85,17 +100,21 @@ def get_espn_injury_report(timeout: int = 30) -> pd.DataFrame:
             detail_type = details.get("type") or details.get("detail") or ""
             side = details.get("side") or ""
             injury_note = " ".join(part for part in [side, detail_type] if part).strip()
-            if injury_note:
-                player_label = f"{player_name} ({injury_note})"
-            else:
-                player_label = player_name
+            comments = (
+                injury.get("shortComment")
+                or injury.get("longComment")
+                or injury_note
+                or ""
+            )
 
             rows.append(
                 {
-                    "Identifier": identifier,
+                    "Team": identifier,
+                    "Date": injury.get("date") or "",
+                    "Player": player_name,
                     "Pos": position,
-                    "Player": player_label,
                     "Status": status,
+                    "Comments": comments,
                 }
             )
 
@@ -178,12 +197,19 @@ def get_daily_injuries(
             raw = raw.loc[~raw["PLAYER_NAME"].map(_player_key).isin(espn_players)]
             if not raw.empty:
                 raw = _fill_roster_positions(raw.reset_index(drop=True), export_date)
+            injured_date = (
+                export_date.isoformat()
+                if export_date is not None
+                else ""
+            )
             mapped = pd.DataFrame(
                 {
-                    "Identifier": raw.get("TEAM_ABBREVIATION", raw.get("TEAM_CITY", "")),
-                    "Pos": raw.get("POSITION", ""),
+                    "Team": raw.get("TEAM_ABBREVIATION", raw.get("TEAM_CITY", "")),
+                    "Date": injured_date,
                     "Player": raw.get("PLAYER_NAME", ""),
+                    "Pos": raw.get("POSITION", ""),
                     "Status": "Out",
+                    "Comments": "",
                 }
             )
             frames.append(injuries_to_legacy(mapped))
@@ -192,5 +218,8 @@ def get_daily_injuries(
         return injuries_to_legacy(pd.DataFrame())
 
     combined = pd.concat(frames, ignore_index=True)
-    combined = combined.drop_duplicates(subset=["Identifier", "Player", "Status"], keep="last")
+    combined = combined.drop_duplicates(
+        subset=["Team", "Date", "Player", "Status"],
+        keep="last",
+    )
     return injuries_to_legacy(combined)
