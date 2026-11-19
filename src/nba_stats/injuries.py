@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from datetime import date
 
 import pandas as pd
 import requests
 from nba_api.stats.endpoints import boxscoresummaryv3, playergamelog
 
+from nba_stats.boxscores import get_player_position_map
 from nba_stats.teams import team_tricode, tricode_from_team_id
 from nba_stats.transform import injuries_to_legacy
 from nba_stats.utils import api_pause, current_season, normalize_game_id, to_dataframe
@@ -99,6 +102,35 @@ def get_espn_injury_report(timeout: int = 30) -> pd.DataFrame:
     return injuries_to_legacy(pd.DataFrame(rows))
 
 
+def _player_key(name: object) -> str:
+    """'Nikola Jokić' and 'Nikola Jokic' -> 'nikola jokic', for matching across sources."""
+    text = unicodedata.normalize("NFKD", str(name or ""))
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9 ]", "", text.lower()).strip()
+
+
+def _fill_roster_positions(raw: pd.DataFrame, export_date: date | None) -> pd.DataFrame:
+    """Fill blank inactive-player positions from that season's PlayerIndex roster."""
+    id_column = next(
+        (c for c in ("personId", "PERSON_ID", "PLAYER_ID") if c in raw.columns), None
+    )
+    if id_column is None:
+        return raw
+    try:
+        positions = get_player_position_map(current_season(export_date))
+    except Exception:
+        # A roster lookup failure should not abort the daily export.
+        return raw
+    finally:
+        api_pause()
+    out = raw.copy()
+    ids = pd.to_numeric(out[id_column], errors="coerce").astype("Int64")
+    roster = ids.map(positions).fillna("")
+    current = out["POSITION"].fillna("").astype(str).str.strip()
+    out["POSITION"] = current.where(current != "", roster)
+    return out
+
+
 def get_daily_injuries(
     game_ids: list[str] | None = None,
     include_espn: bool = True,
@@ -109,12 +141,17 @@ def get_daily_injuries(
 
     Uses ESPN league-wide injuries by default (closest to the legacy Vegas Insider
     scraper). Optionally merges game inactive lists when game_ids are provided.
+    An inactive player ESPN already lists is dropped (ESPN's row has the
+    position and note); the rest get their position from the season roster.
     """
     frames: list[pd.DataFrame] = []
+    espn_players: set[str] = set()
 
     if include_espn:
         try:
-            frames.append(get_espn_injury_report())
+            espn = get_espn_injury_report()
+            frames.append(espn)
+            espn_players = set(espn["Player"].map(_player_key))
         except requests.RequestException:
             pass
 
@@ -138,6 +175,9 @@ def get_daily_injuries(
 
         if inactive_rows:
             raw = pd.concat(inactive_rows, ignore_index=True)
+            raw = raw.loc[~raw["PLAYER_NAME"].map(_player_key).isin(espn_players)]
+            if not raw.empty:
+                raw = _fill_roster_positions(raw.reset_index(drop=True), export_date)
             mapped = pd.DataFrame(
                 {
                     "Identifier": raw.get("TEAM_ABBREVIATION", raw.get("TEAM_CITY", "")),
