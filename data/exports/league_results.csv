@@ -1,113 +1,889 @@
 Identifier,Date,OPP,RESULT,ATS/OU,Spread,Total
-DET,"Oct 20, 2026",BOS,Won 121-113,"Won /
- Over",1.5,220.5
 BOS,"Oct 20, 2026",@DET,Lost 113-121,"Lost /
  Over",-1.5,220.5
+DET,"Oct 20, 2026",BOS,Won 121-113,"Won /
+ Over",1.5,220.5
 OKC,"Oct 20, 2026",@SAS,Won 116-104,"Won /
  Under",-1.5,229.5
-SAS,"Oct 20, 2026",OKC,Lost 104-116,"Lost /
- Under",1.5,229.5
-PHI,"Oct 20, 2026",@NYK,Won 106-100,"Won /
- Under",4.5,231.5
 NYK,"Oct 20, 2026",PHI,Lost 100-106,"Lost /
  Under",-4.5,231.5
-WAS,"Oct 21, 2026",MIL,Won 128-116,"Won /
- Over",-4.5,239.5
-ORL,"Oct 21, 2026",ATL,Lost 125-132,"Lost /
- Over",-2.5,233.5
-ATL,"Oct 21, 2026",@ORL,Won 132-125,"Won /
- Over",2.5,233.5
-BKN,"Oct 21, 2026",CHA,Lost 103-110,"Lost /
- Under",1.5,220.5
-MEM,"Oct 21, 2026",UTA,Won 123-103,"Won /
- Under",-1.5,240.5
-IND,"Oct 21, 2026",@NOP,Won 123-120,"Won /
- Over",-2.5,238.5
-MIN,"Oct 21, 2026",@MIA,Won 131-106,"Won /
- Under",1.5,240.5
-MIA,"Oct 21, 2026",MIN,Lost 106-131,"Lost /
- Under",-1.5,240.5
+PHI,"Oct 20, 2026",@NYK,Won 106-100,"Won /
+ Under",4.5,231.5
+SAS,"Oct 20, 2026",OKC,Lost 104-116,"Lost /
+ Under",1.5,229.5
 MIL,"Oct 21, 2026",@WAS,Lost 116-128,"Lost /
  Over",4.5,239.5
-HOU,"Oct 21, 2026",DAL,Won 128-110,"Won /
- Over",-9.5,230.5
-NOP,"Oct 21, 2026",IND,Lost 120-123,"Lost /
- Over",2.5,238.5
+ATL,"Oct 21, 2026",@ORL,Won 132-125,"Won /
+ Over",2.5,233.5
+ORL,"Oct 21, 2026",ATL,Lost 125-132,"Lost /
+ Over",-2.5,233.5
 CHA,"Oct 21, 2026",@BKN,Won 110-103,"Won /
  Under",-1.5,220.5
 UTA,"Oct 21, 2026",@MEM,Lost 103-123,"Lost /
  Under",1.5,240.5
-TOR,"Oct 21, 2026",CHI,Won 135-92,"Won /
- Under",-10.5,237.5
-LAL,"Oct 21, 2026",GSW,Won 127-105,"Won /
- Under",-6.5,233.5
-GSW,"Oct 21, 2026",@LAL,Lost 105-127,"Lost /
- Under",6.5,233.5
-LAC,"Oct 21, 2026",SAC,Won 121-96,"Won /
- Under",-5.5,226.5
-SAC,"Oct 21, 2026",@LAC,Lost 96-121,"Lost /
- Under",5.5,226.5
-POR,"Oct 21, 2026",PHX,Won 124-83,"Won /
- Under",-3.5,232.5
-PHX,"Oct 21, 2026",@POR,Lost 83-124,"Lost /
- Under",3.5,232.5
-CHI,"Oct 21, 2026",@TOR,Lost 92-135,"Lost /
- Under",10.5,237.5
+NOP,"Oct 21, 2026",IND,Lost 120-123,"Lost /
+ Over",2.5,238.5
+MIA,"Oct 21, 2026",MIN,Lost 106-131,"Lost /
+ Under",-1.5,240.5
+MIN,"Oct 21, 2026",@MIA,Won 131-106,"Won /
+ Under",1.5,240.5
+WAS,"Oct 21, 2026",MIL,Won 128-116,"Won /
+ Over",-4.5,239.5
 DAL,"Oct 21, 2026",@HOU,Lost 110-128,"Lost /
  Over",9.5,230.5
-PHI,"Oct 22, 2026",CLE,Won 114-106,"Won /
- Under",-2.5,237.5
+IND,"Oct 21, 2026",@NOP,Won 123-120,"Won /
+ Over",-2.5,238.5
+BKN,"Oct 21, 2026",CHA,Lost 103-110,"Lost /
+ Under",1.5,220.5
+MEM,"Oct 21, 2026",UTA,Won 123-103,"Won /
+ Under",-1.5,240.5
+CHI,"Oct 21, 2026",@TOR,Lost 92-135,"Lost /
+ Under",10.5,237.5
+GSW,"Oct 21, 2026",@LAL,Lost 105-127,"Lost /
+ Under",6.5,233.5
+LAL,"Oct 21, 2026",GSW,Won 127-105,"Won /
+ Under",-6.5,233.5
+SAC,"Oct 21, 2026",@LAC,Lost 96-121,"Lost /
+ Under",5.5,226.5
+LAC,"Oct 21, 2026",SAC,Won 121-96,"Won /
+ Under",-5.5,226.5
+POR,"Oct 21, 2026",PHX,Won 124-83,"Won /
+ Under",-3.5,232.5
+TOR,"Oct 21, 2026",CHI,Won 135-92,"Won /
+ Under",-10.5,237.5
+HOU,"Oct 21, 2026",DAL,Won 128-110,"Won /
+ Over",-9.5,230.5
+PHX,"Oct 21, 2026",@POR,Lost 83-124,"Lost /
+ Under",3.5,232.5
 CLE,"Oct 22, 2026",@PHI,Lost 106-114,"Lost /
  Under",2.5,237.5
-OKC,"Oct 22, 2026",DEN,Won 96-84,"Won /
- Under",-7.5,236.5
+PHI,"Oct 22, 2026",CLE,Won 114-106,"Won /
+ Under",-2.5,237.5
 DEN,"Oct 22, 2026",@OKC,Lost 84-96,"Lost /
  Under",7.5,236.5
-MIL,"Oct 23, 2026",CHI,Lost 125-132,"Lost /
- Over",-1.5,241.5
+OKC,"Oct 22, 2026",DEN,Won 96-84,"Won /
+ Under",-7.5,236.5
 CHI,"Oct 23, 2026",@MIL,Won 132-125,"Won /
  Over",1.5,241.5
-CHA,"Oct 23, 2026",ATL,Lost 81-128,"Lost /
- Under",2.5,226.5
+MIL,"Oct 23, 2026",CHI,Lost 125-132,"Lost /
+ Over",-1.5,241.5
 ATL,"Oct 23, 2026",@CHA,Won 128-81,"Won /
  Under",-2.5,226.5
-BOS,"Oct 23, 2026",NYK,Won 107-103,"Won /
- Under",-2.5,220.5
-TOR,"Oct 23, 2026",@WAS,Won 112-102,"Won /
- Under",-9.5,236.5
 NYK,"Oct 23, 2026",@BOS,Lost 103-107,"Lost /
  Under",2.5,220.5
-MIA,"Oct 23, 2026",DET,Lost 111-128,"Lost /
- Over",2.5,235.5
-IND,"Oct 23, 2026",DAL,Lost 105-121,"Lost /
- Under",-7.5,241.5
 WAS,"Oct 23, 2026",TOR,Lost 102-112,"Lost /
  Under",9.5,236.5
+BOS,"Oct 23, 2026",NYK,Won 107-103,"Won /
+ Under",-2.5,220.5
 DAL,"Oct 23, 2026",@IND,Won 121-105,"Won /
  Under",7.5,241.5
-ORL,"Oct 23, 2026",MIN,Lost 93-115,"Lost /
- Under",-1.5,234.5
+TOR,"Oct 23, 2026",@WAS,Won 112-102,"Won /
+ Under",-9.5,236.5
+IND,"Oct 23, 2026",DAL,Lost 105-121,"Lost /
+ Under",-7.5,241.5
 MIN,"Oct 23, 2026",@ORL,Won 115-93,"Won /
  Under",1.5,234.5
-UTA,"Oct 23, 2026",NOP,Won 120-119,"Lost /
- Over",-1.5,238.5
-LAL,"Oct 23, 2026",LAC,Won 125-117,"Lost /
- Over",-8.5,225.5
-MEM,"Oct 23, 2026",@GSW,Won 111-108,"Won /
- Under",4.5,236.5
-GSW,"Oct 23, 2026",MEM,Lost 108-111,"Lost /
- Under",-4.5,236.5
-SAC,"Oct 23, 2026",POR,Lost 120-128,"Won /
- Over",9.5,231.5
-POR,"Oct 23, 2026",@SAC,Won 128-120,"Lost /
- Over",-9.5,231.5
+ORL,"Oct 23, 2026",MIN,Lost 93-115,"Lost /
+ Under",-1.5,234.5
 NOP,"Oct 23, 2026",@UTA,Lost 119-120,"Won /
  Over",1.5,238.5
-DET,"Oct 23, 2026",@MIA,Won 128-111,"Won /
- Over",-2.5,235.5
-SAS,"Oct 23, 2026",HOU,Lost 110-114,"Lost /
- Under",-4.5,224.5
-LAC,"Oct 23, 2026",@LAL,Lost 117-125,"Won /
- Over",8.5,225.5
+UTA,"Oct 23, 2026",NOP,Won 120-119,"Lost /
+ Over",-1.5,238.5
+GSW,"Oct 23, 2026",MEM,Lost 108-111,"Lost /
+ Under",-4.5,236.5
+MEM,"Oct 23, 2026",@GSW,Won 111-108,"Won /
+ Under",4.5,236.5
 HOU,"Oct 23, 2026",@SAS,Won 114-110,"Won /
  Under",4.5,224.5
+CHA,"Oct 23, 2026",ATL,Lost 81-128,"Lost /
+ Under",2.5,226.5
+LAL,"Oct 23, 2026",LAC,Won 125-117,"Lost /
+ Over",-8.5,225.5
+MIA,"Oct 23, 2026",DET,Lost 111-128,"Lost /
+ Over",2.5,235.5
+LAC,"Oct 23, 2026",@LAL,Lost 117-125,"Won /
+ Over",8.5,225.5
+SAS,"Oct 23, 2026",HOU,Lost 110-114,"Lost /
+ Under",-4.5,224.5
+DET,"Oct 23, 2026",@MIA,Won 128-111,"Won /
+ Over",-2.5,235.5
+POR,"Oct 23, 2026",@SAC,Won 128-120,"Lost /
+ Over",-9.5,231.5
+SAC,"Oct 23, 2026",POR,Lost 120-128,"Won /
+ Over",9.5,231.5
+DAL,"Oct 24, 2026",SAS,Lost 106-122,"Lost /
+ Under",14.5,229.5
+CLE,"Oct 24, 2026",BKN,Won 125-121,"Lost /
+ Over",-11.5,228.5
+PHI,"Oct 24, 2026",MIL,Won 127-116,"Lost /
+ Over",-12.5,234.5
+WAS,"Oct 24, 2026",@CHI,Won 124-120,"Won /
+ Under",1.5,244.5
+BKN,"Oct 24, 2026",@CLE,Lost 121-125,"Won /
+ Over",11.5,228.5
+MIL,"Oct 24, 2026",@PHI,Lost 116-127,"Won /
+ Over",12.5,234.5
+ATL,"Oct 24, 2026",HOU,Lost 114-121,"Lost /
+ Over",1.5,227.5
+HOU,"Oct 24, 2026",@ATL,Won 121-114,"Won /
+ Over",-1.5,227.5
+DEN,"Oct 24, 2026",NOP,Won 141-135,"Lost /
+ Over",-11.5,239.5
+NOP,"Oct 24, 2026",@DEN,Lost 135-141,"Won /
+ Over",11.5,239.5
+GSW,"Oct 24, 2026",@PHX,Lost 122-131,"Won /
+ Over",9.5,221.5
+PHX,"Oct 24, 2026",GSW,Won 131-122,"Lost /
+ Over",-9.5,221.5
+CHI,"Oct 24, 2026",WAS,Lost 120-124,"Lost /
+ Under",-1.5,244.5
+SAS,"Oct 24, 2026",@DAL,Won 122-106,"Won /
+ Under",-14.5,229.5
+MIA,"Oct 24, 2026",@CHA,Lost 110-115,"Lost /
+ Under",-4.5,227.5
+CHA,"Oct 24, 2026",MIA,Won 115-110,"Won /
+ Under",4.5,227.5
+BKN,"Oct 25, 2026",IND,Lost 109-136,"Lost /
+ Over",5.5,231.5
+IND,"Oct 25, 2026",@BKN,Won 136-109,"Won /
+ Over",-5.5,231.5
+UTA,"Oct 25, 2026",LAL,Lost 123-132,"Lost /
+ Over",6.5,237.5
+LAL,"Oct 25, 2026",@UTA,Won 132-123,"Won /
+ Over",-6.5,237.5
+MIN,"Oct 25, 2026",TOR,Won 117-94,"Won /
+ Under",-3.5,228.5
+NYK,"Oct 25, 2026",ORL,Lost 102-111,"Lost /
+ Under",-6.5,224.5
+TOR,"Oct 25, 2026",@MIN,Lost 94-117,"Lost /
+ Under",3.5,228.5
+OKC,"Oct 25, 2026",LAC,Won 108-101,"Lost /
+ Under",-16.5,223.5
+LAC,"Oct 25, 2026",@OKC,Lost 101-108,"Won /
+ Under",16.5,223.5
+ORL,"Oct 25, 2026",@NYK,Won 111-102,"Won /
+ Under",6.5,224.5
+PHI,"Oct 25, 2026",DET,Lost 93-106,"Lost /
+ Under",1.5,228.5
+DET,"Oct 25, 2026",@PHI,Won 106-93,"Won /
+ Under",-1.5,228.5
+SAC,"Oct 25, 2026",MEM,Lost 112-123,"Lost /
+ Over",3.5,234.5
+MEM,"Oct 25, 2026",@SAC,Won 123-112,"Won /
+ Over",-3.5,234.5
+CHA,"Oct 26, 2026",WAS,Won 110-103,"Won /
+ Under",-2.5,225.5
+WAS,"Oct 26, 2026",@CHA,Lost 103-110,"Lost /
+ Under",2.5,225.5
+CLE,"Oct 26, 2026",MIN,Won 127-125,"Lost /
+ Over",-3.5,234.5
+BOS,"Oct 26, 2026",CHI,Won 134-99,"Won /
+ Under",-14.5,233.5
+MIL,"Oct 26, 2026",IND,Won 110-102,"Won /
+ Under",3.5,239.5
+IND,"Oct 26, 2026",@MIL,Lost 102-110,"Lost /
+ Under",-3.5,239.5
+MIA,"Oct 26, 2026",DAL,Lost 109-113,"Lost /
+ Under",-7.5,240.5
+DAL,"Oct 26, 2026",@MIA,Won 113-109,"Won /
+ Under",7.5,240.5
+HOU,"Oct 26, 2026",ATL,Won 120-110,"Won /
+ Over",-4.5,228.5
+DEN,"Oct 26, 2026",GSW,Lost 114-134,"Lost /
+ Over",-6.5,236.5
+GSW,"Oct 26, 2026",@DEN,Won 134-114,"Won /
+ Over",6.5,236.5
+UTA,"Oct 26, 2026",MEM,Lost 105-110,"Lost /
+ Under",1.5,237.5
+MEM,"Oct 26, 2026",@UTA,Won 110-105,"Won /
+ Under",-1.5,237.5
+MIN,"Oct 26, 2026",@CLE,Lost 125-127,"Won /
+ Over",3.5,234.5
+PHX,"Oct 26, 2026",@OKC,Lost 114-125,"Lost /
+ Over",8.5,221.5
+OKC,"Oct 26, 2026",PHX,Won 125-114,"Won /
+ Over",-8.5,221.5
+CHI,"Oct 26, 2026",@BOS,Lost 99-134,"Lost /
+ Under",14.5,233.5
+ATL,"Oct 26, 2026",@HOU,Lost 110-120,"Lost /
+ Over",4.5,228.5
+SAC,"Oct 27, 2026",@SAS,Lost 103-130,"Lost /
+ Over",19.5,232.5
+SAS,"Oct 27, 2026",SAC,Won 130-103,"Won /
+ Over",-19.5,232.5
+BKN,"Oct 27, 2026",@BOS,Lost 124-125,"Won /
+ Over",13.5,223.5
+NYK,"Oct 27, 2026",DET,Won 111-97,"Won /
+ Under",-4.5,220.5
+DET,"Oct 27, 2026",@NYK,Lost 97-111,"Lost /
+ Under",4.5,220.5
+BOS,"Oct 27, 2026",BKN,Won 125-124,"Lost /
+ Over",-13.5,223.5
+POR,"Oct 27, 2026",@LAL,Won 136-129,"Won /
+ Over",1.5,234.5
+LAL,"Oct 27, 2026",POR,Lost 129-136,"Lost /
+ Over",-1.5,234.5
+WAS,"Oct 28, 2026",@CLE,Lost 111-121,"Lost /
+ Under",9.5,240.5
+DET,"Oct 28, 2026",CHA,Won 97-89,"Won /
+ Under",-7.5,212.5
+CHA,"Oct 28, 2026",@DET,Lost 89-97,"Lost /
+ Under",7.5,212.5
+IND,"Oct 28, 2026",PHI,Lost 109-114,"Won /
+ Under",7.5,234.5
+PHI,"Oct 28, 2026",@IND,Won 114-109,"Lost /
+ Under",-7.5,234.5
+TOR,"Oct 28, 2026",ORL,Won 129-99,"Won /
+ Over",-5.5,224.5
+CLE,"Oct 28, 2026",WAS,Won 121-111,"Won /
+ Under",-9.5,240.5
+NOP,"Oct 28, 2026",DEN,Lost 91-104,"Lost /
+ Under",4.5,241.5
+CHI,"Oct 28, 2026",NYK,Lost 127-133,"Won /
+ Over",7.5,233.5
+ATL,"Oct 28, 2026",MIA,Lost 117-129,"Lost /
+ Over",-2.5,243.5
+DEN,"Oct 28, 2026",@NOP,Won 104-91,"Won /
+ Under",-4.5,241.5
+NYK,"Oct 28, 2026",@CHI,Won 133-127,"Lost /
+ Over",-7.5,233.5
+SAS,"Oct 28, 2026",@UTA,Won 117-111,"Lost /
+ Under",-13.5,232.5
+ORL,"Oct 28, 2026",@TOR,Lost 99-129,"Lost /
+ Over",5.5,224.5
+MIN,"Oct 28, 2026",GSW,Lost 114-119,"Lost /
+ Over",-3.5,227.5
+UTA,"Oct 28, 2026",SAS,Lost 111-117,"Won /
+ Under",13.5,232.5
+LAC,"Oct 28, 2026",LAL,Lost 87-103,"Lost /
+ Under",-1.5,224.5
+LAL,"Oct 28, 2026",@LAC,Won 103-87,"Won /
+ Under",1.5,224.5
+MIA,"Oct 28, 2026",@ATL,Won 129-117,"Won /
+ Over",2.5,243.5
+OKC,"Oct 28, 2026",@DAL,Lost 96-120,"Lost /
+ Under",-4.5,227.5
+DAL,"Oct 28, 2026",OKC,Won 120-96,"Won /
+ Under",4.5,227.5
+GSW,"Oct 28, 2026",@MIN,Won 119-114,"Won /
+ Over",3.5,227.5
+HOU,"Oct 28, 2026",@MIL,Won 132-100,"Won /
+ Over",-8.5,226.5
+MIL,"Oct 28, 2026",HOU,Lost 100-132,"Lost /
+ Over",8.5,226.5
+CLE,"Oct 29, 2026",@ATL,Lost 111-114,"Lost /
+ Under",1.5,237.5
+NOP,"Oct 29, 2026",SAC,Won 132-120,"Won /
+ Over",-6.5,234.5
+SAC,"Oct 29, 2026",@NOP,Lost 120-132,"Lost /
+ Over",6.5,234.5
+ATL,"Oct 29, 2026",CLE,Won 114-111,"Won /
+ Under",-1.5,237.5
+MEM,"Oct 29, 2026",@POR,Won 124-103,"Won /
+ Under",7.5,233.5
+POR,"Oct 29, 2026",MEM,Lost 103-124,"Lost /
+ Under",-7.5,233.5
+BKN,"Oct 30, 2026",DET,Lost 94-110,"Lost /
+ Under",8.5,222.5
+CHI,"Oct 30, 2026",@BOS,Lost 111-125,"Won /
+ Under",14.5,236.5
+ORL,"Oct 30, 2026",@TOR,Won 121-114,"Won /
+ Over",5.5,226.5
+TOR,"Oct 30, 2026",ORL,Lost 114-121,"Lost /
+ Over",-5.5,226.5
+DET,"Oct 30, 2026",@BKN,Won 110-94,"Won /
+ Under",-8.5,222.5
+DAL,"Oct 30, 2026",HOU,Won 116-111,"Won /
+ Over",5.5,223.5
+HOU,"Oct 30, 2026",@DAL,Lost 111-116,"Lost /
+ Over",-5.5,223.5
+BOS,"Oct 30, 2026",CHI,Won 125-111,"Lost /
+ Under",-14.5,236.5
+NYK,"Oct 30, 2026",@PHI,Lost 93-98,"Lost /
+ Under",-3.5,224.5
+LAC,"Oct 30, 2026",@MIN,Lost 101-127,"Lost /
+ Over",6.5,222.5
+MIN,"Oct 30, 2026",LAC,Won 127-101,"Won /
+ Over",-6.5,222.5
+MIA,"Oct 30, 2026",IND,Won 145-125,"Won /
+ Over",-8.5,236.5
+IND,"Oct 30, 2026",@MIA,Lost 125-145,"Lost /
+ Over",8.5,236.5
+LAL,"Oct 30, 2026",@GSW,Lost 95-112,"Lost /
+ Under",-2.5,234.5
+DEN,"Oct 30, 2026",@PHX,Won 127-120,"Won /
+ Over",-4.5,231.5
+PHX,"Oct 30, 2026",DEN,Lost 120-127,"Lost /
+ Over",4.5,231.5
+GSW,"Oct 30, 2026",LAL,Won 112-95,"Won /
+ Under",2.5,234.5
+PHI,"Oct 30, 2026",NYK,Won 98-93,"Won /
+ Under",3.5,224.5
+WAS,"Oct 30, 2026",CHA,Won 95-79,"Won /
+ Under",1.5,218.5
+CHA,"Oct 30, 2026",@WAS,Lost 79-95,"Lost /
+ Under",-1.5,218.5
+UTA,"Oct 31, 2026",POR,Lost 90-112,"Lost /
+ Under",6.5,232.5
+POR,"Oct 31, 2026",@UTA,Won 112-90,"Won /
+ Under",-6.5,232.5
+CHA,"Oct 31, 2026",PHI,Lost 104-109,"Lost /
+ Over",1.5,211.5
+PHI,"Oct 31, 2026",@CHA,Won 109-104,"Won /
+ Over",-1.5,211.5
+ATL,"Oct 31, 2026",@NOP,Lost 99-121,"Lost /
+ Under",-5.5,239.5
+NOP,"Oct 31, 2026",ATL,Won 121-99,"Won /
+ Under",5.5,239.5
+MIN,"Oct 31, 2026",@SAS,Lost 111-121,"Won /
+ Over",12.5,230.5
+SAC,"Oct 31, 2026",@MEM,Lost 105-136,"Lost /
+ Over",7.5,229.5
+MEM,"Oct 31, 2026",SAC,Won 136-105,"Won /
+ Over",-7.5,229.5
+SAS,"Oct 31, 2026",MIN,Won 121-111,"Lost /
+ Over",-12.5,230.5
+HOU,"Oct 31, 2026",OKC,Won 119-98,"Won /
+ Under",-2.5,219.5
+CLE,"Oct 31, 2026",@MIL,Won 136-111,"Won /
+ Over",-8.5,234.5
+MIL,"Oct 31, 2026",CLE,Lost 111-136,"Lost /
+ Over",8.5,234.5
+OKC,"Oct 31, 2026",@HOU,Lost 98-119,"Lost /
+ Under",2.5,219.5
+ORL,"Nov 01, 2026",BOS,Lost 97-108,"Lost /
+ Under",6.5,221.5
+BOS,"Nov 01, 2026",@ORL,Won 108-97,"Won /
+ Under",-6.5,221.5
+BKN,"Nov 01, 2026",@IND,Won 98-90,"Won /
+ Under",3.5,230.5
+IND,"Nov 01, 2026",BKN,Lost 90-98,"Lost /
+ Under",-3.5,230.5
+GSW,"Nov 01, 2026",LAC,Won 124-112,"Won /
+ Over",-1.5,220.5
+LAL,"Nov 01, 2026",TOR,Won 131-125,"Won /
+ Over",-3.5,224.5
+TOR,"Nov 01, 2026",@LAL,Lost 125-131,"Lost /
+ Over",3.5,224.5
+LAC,"Nov 01, 2026",@GSW,Lost 112-124,"Lost /
+ Over",1.5,220.5
+ORL,"Nov 02, 2026",WAS,Lost 94-103,"Lost /
+ Under",-2.5,224.5
+WAS,"Nov 02, 2026",@ORL,Won 103-94,"Won /
+ Under",2.5,224.5
+PHI,"Nov 02, 2026",CHI,Won 126-107,"Won /
+ Under",-10.5,240.5
+DAL,"Nov 02, 2026",SAC,Lost 100-115,"Lost /
+ Under",-7.5,232.5
+MEM,"Nov 02, 2026",NOP,Lost 134-135,"Lost /
+ Over",-5.5,231.5
+NOP,"Nov 02, 2026",@MEM,Won 135-134,"Won /
+ Over",5.5,231.5
+BOS,"Nov 02, 2026",@HOU,Lost 93-109,"Lost /
+ Under",4.5,215.5
+HOU,"Nov 02, 2026",BOS,Won 109-93,"Won /
+ Under",-4.5,215.5
+CLE,"Nov 02, 2026",OKC,Lost 112-117,"Lost /
+ Under",-4.5,229.5
+OKC,"Nov 02, 2026",@CLE,Won 117-112,"Won /
+ Under",4.5,229.5
+ATL,"Nov 02, 2026",@IND,Won 108-104,"Lost /
+ Under",-10.5,226.5
+IND,"Nov 02, 2026",ATL,Lost 104-108,"Won /
+ Under",10.5,226.5
+CHI,"Nov 02, 2026",@PHI,Lost 107-126,"Lost /
+ Under",10.5,240.5
+MIL,"Nov 02, 2026",@MIN,Lost 100-112,"Lost /
+ Under",11.5,233.5
+MIN,"Nov 02, 2026",MIL,Won 112-100,"Won /
+ Under",-11.5,233.5
+BKN,"Nov 02, 2026",@NYK,Lost 90-103,"Won /
+ Under",14.5,218.5
+NYK,"Nov 02, 2026",BKN,Won 103-90,"Lost /
+ Under",-14.5,218.5
+UTA,"Nov 02, 2026",@SAS,Lost 97-119,"Lost /
+ Under",16.5,226.5
+SAC,"Nov 02, 2026",@DAL,Won 115-100,"Won /
+ Under",7.5,232.5
+LAC,"Nov 02, 2026",TOR,Lost 118-125,"Lost /
+ Over",6.5,220.5
+DEN,"Nov 02, 2026",POR,Lost 110-118,"Lost /
+ Under",-4.5,231.5
+TOR,"Nov 02, 2026",@LAC,Won 125-118,"Won /
+ Over",-6.5,220.5
+POR,"Nov 02, 2026",@DEN,Won 118-110,"Won /
+ Under",4.5,231.5
+PHX,"Nov 02, 2026",@GSW,Lost 113-116,"Lost /
+ Over",2.5,227.5
+LAL,"Nov 02, 2026",MIA,Won 138-117,"Won /
+ Over",-1.5,237.5
+MIA,"Nov 02, 2026",@LAL,Lost 117-138,"Lost /
+ Over",1.5,237.5
+GSW,"Nov 02, 2026",PHX,Won 116-113,"Won /
+ Over",-2.5,227.5
+DET,"Nov 02, 2026",@CHA,Won 124-91,"Won /
+ Over",-5.5,209.5
+CHA,"Nov 02, 2026",DET,Lost 91-124,"Lost /
+ Over",5.5,209.5
+SAS,"Nov 02, 2026",UTA,Won 119-97,"Won /
+ Under",-16.5,226.5
+WAS,"Nov 04, 2026",ATL,Lost 105-120,"Lost /
+ Under",1.5,229.5
+ATL,"Nov 04, 2026",@WAS,Won 120-105,"Won /
+ Under",-1.5,229.5
+IND,"Nov 04, 2026",@MEM,Won 107-103,"Won /
+ Under",5.5,227.5
+DET,"Nov 04, 2026",PHI,Lost 106-112,"Lost /
+ Under",-2.5,219.5
+BOS,"Nov 04, 2026",MIL,Won 109-102,"Lost /
+ Under",-12.5,222.5
+MIL,"Nov 04, 2026",@BOS,Lost 102-109,"Won /
+ Under",12.5,222.5
+CLE,"Nov 04, 2026",@OKC,Lost 116-124,"Lost /
+ Over",3.5,226.5
+OKC,"Nov 04, 2026",CLE,Won 124-116,"Won /
+ Over",-3.5,226.5
+PHI,"Nov 04, 2026",@DET,Won 112-106,"Won /
+ Under",2.5,219.5
+CHI,"Nov 04, 2026",@NYK,Lost 105-135,"Lost /
+ Over",11.5,233.5
+NYK,"Nov 04, 2026",CHI,Won 135-105,"Won /
+ Over",-11.5,233.5
+TOR,"Nov 04, 2026",@DEN,Lost 109-128,"Lost /
+ Over",4.5,230.5
+MEM,"Nov 04, 2026",IND,Lost 103-107,"Lost /
+ Under",-5.5,227.5
+PHX,"Nov 04, 2026",POR,Lost 119-132,"Lost /
+ Over",2.5,227.5
+BKN,"Nov 04, 2026",CHA,Won 114-104,"Won /
+ Over",3.5,213.5
+CHA,"Nov 04, 2026",@BKN,Lost 104-114,"Lost /
+ Over",-3.5,213.5
+POR,"Nov 04, 2026",@PHX,Won 132-119,"Won /
+ Over",-2.5,227.5
+SAC,"Nov 04, 2026",LAL,Lost 103-116,"Lost /
+ Under",12.5,233.5
+LAL,"Nov 04, 2026",@SAC,Won 116-103,"Won /
+ Under",-12.5,233.5
+NOP,"Nov 04, 2026",UTA,Won 120-113,"Won /
+ Over",-5.5,231.5
+UTA,"Nov 04, 2026",@NOP,Lost 113-120,"Lost /
+ Over",5.5,231.5
+DEN,"Nov 04, 2026",TOR,Won 128-109,"Won /
+ Over",-4.5,230.5
+LAC,"Nov 04, 2026",MIA,Lost 116-117,"Won /
+ Under",6.5,233.5
+MIA,"Nov 04, 2026",@LAC,Won 117-116,"Lost /
+ Under",-6.5,233.5
+HOU,"Nov 04, 2026",MIN,Lost 107-117,"Lost /
+ Over",-7.5,219.5
+MIN,"Nov 04, 2026",@HOU,Won 117-107,"Won /
+ Over",7.5,219.5
+DAL,"Nov 04, 2026",@SAS,Lost 111-112,"Won /
+ Under",12.5,226.5
+SAS,"Nov 04, 2026",DAL,Won 112-111,"Lost /
+ Under",-12.5,226.5
+PHX,"Nov 05, 2026",ORL,Won 117-104,"Won /
+ Under",-1.5,222.5
+ORL,"Nov 05, 2026",@PHX,Lost 104-117,"Lost /
+ Under",1.5,222.5
+MIA,"Nov 05, 2026",@GSW,Lost 100-120,"Lost /
+ Under",3.5,236.5
+GSW,"Nov 05, 2026",MIA,Won 120-100,"Won /
+ Under",-3.5,236.5
+BOS,"Nov 06, 2026",@CHA,Won 119-80,"Won /
+ Under",-10.5,209.5
+CHA,"Nov 06, 2026",BOS,Lost 80-119,"Lost /
+ Under",10.5,209.5
+DAL,"Nov 06, 2026",UTA,Won 112-100,"Won /
+ Under",-6.5,226.5
+MEM,"Nov 06, 2026",OKC,Lost 97-128,"Lost /
+ Over",4.5,224.5
+TOR,"Nov 06, 2026",@MIL,Won 121-107,"Won /
+ Under",-3.5,228.5
+ATL,"Nov 06, 2026",WAS,Won 139-132,"Lost /
+ Over",-8.5,228.5
+WAS,"Nov 06, 2026",@ATL,Lost 132-139,"Won /
+ Over",8.5,228.5
+CLE,"Nov 06, 2026",PHI,Won 119-95,"Won /
+ Under",2.5,232.5
+OKC,"Nov 06, 2026",@MEM,Won 128-97,"Won /
+ Over",-4.5,224.5
+PHI,"Nov 06, 2026",@CLE,Lost 95-119,"Lost /
+ Under",-2.5,232.5
+NOP,"Nov 06, 2026",MIN,Lost 109-115,"Lost /
+ Under",3.5,230.5
+MIN,"Nov 06, 2026",@NOP,Won 115-109,"Won /
+ Under",-3.5,230.5
+MIL,"Nov 06, 2026",TOR,Lost 107-121,"Lost /
+ Under",3.5,228.5
+SAS,"Nov 06, 2026",@SAC,Won 124-109,"Lost /
+ Over",-17.5,231.5
+LAL,"Nov 06, 2026",POR,Won 124-118,"Won /
+ Over",-3.5,231.5
+POR,"Nov 06, 2026",@LAL,Lost 118-124,"Lost /
+ Over",3.5,231.5
+SAC,"Nov 06, 2026",SAS,Lost 109-124,"Won /
+ Over",17.5,231.5
+UTA,"Nov 06, 2026",@DAL,Lost 100-112,"Lost /
+ Under",6.5,226.5
+DEN,"Nov 07, 2026",@IND,Won 114-102,"Won /
+ Under",-8.5,229.5
+IND,"Nov 07, 2026",@DEN,Lost 102-114,"Lost /
+ Under",8.5,229.5
+ATL,"Nov 07, 2026",BKN,Won 124-121,"Lost /
+ Over",-6.5,227.5
+OKC,"Nov 07, 2026",WAS,Won 114-75,"Won /
+ Under",-12.5,224.5
+NYK,"Nov 07, 2026",@CLE,Won 109-97,"Won /
+ Under",-4.5,222.5
+CLE,"Nov 07, 2026",NYK,Lost 97-109,"Lost /
+ Under",4.5,222.5
+BKN,"Nov 07, 2026",@ATL,Lost 121-124,"Won /
+ Over",6.5,227.5
+GSW,"Nov 07, 2026",ORL,Won 126-119,"Lost /
+ Over",-7.5,220.5
+ORL,"Nov 07, 2026",@GSW,Lost 119-126,"Won /
+ Over",7.5,220.5
+HOU,"Nov 07, 2026",@PHX,Lost 99-102,"Lost /
+ Under",-6.5,223.5
+PHX,"Nov 07, 2026",HOU,Won 102-99,"Won /
+ Under",6.5,223.5
+POR,"Nov 07, 2026",SAS,Lost 103-125,"Lost /
+ Under",5.5,228.5
+SAS,"Nov 07, 2026",@POR,Won 125-103,"Won /
+ Under",-5.5,228.5
+WAS,"Nov 07, 2026",@OKC,Lost 75-114,"Lost /
+ Under",12.5,224.5
+PHI,"Nov 08, 2026",@CHI,Won 127-121,"Lost /
+ Over",-9.5,238.5
+LAL,"Nov 08, 2026",@DET,Won 121-116,"Won /
+ Over",8.5,216.5
+DET,"Nov 08, 2026",LAL,Lost 116-121,"Lost /
+ Over",-8.5,216.5
+DAL,"Nov 08, 2026",BKN,Won 130-93,"Won /
+ Under",-7.5,223.5
+BKN,"Nov 08, 2026",@DAL,Lost 93-130,"Lost /
+ Under",7.5,223.5
+UTA,"Nov 08, 2026",@MIN,Lost 100-115,"Lost /
+ Under",12.5,222.5
+NOP,"Nov 08, 2026",@LAC,Lost 123-139,"Lost /
+ Over",-1.5,226.5
+MIA,"Nov 08, 2026",@SAC,Won 114-108,"Lost /
+ Under",-11.5,235.5
+SAC,"Nov 08, 2026",MIA,Lost 108-114,"Won /
+ Under",11.5,235.5
+LAC,"Nov 08, 2026",NOP,Won 139-123,"Won /
+ Over",1.5,226.5
+CHI,"Nov 08, 2026",PHI,Lost 121-127,"Won /
+ Over",9.5,238.5
+MIN,"Nov 08, 2026",UTA,Won 115-100,"Won /
+ Under",-12.5,222.5
+BOS,"Nov 08, 2026",@MIL,Won 117-97,"Won /
+ Under",-13.5,222.5
+MIL,"Nov 08, 2026",BOS,Lost 97-117,"Lost /
+ Under",13.5,222.5
+ATL,"Nov 09, 2026",LAL,Lost 114-124,"Lost /
+ Over",-2.5,233.5
+LAL,"Nov 09, 2026",@ATL,Won 124-114,"Won /
+ Over",2.5,233.5
+TOR,"Nov 09, 2026",MEM,Lost 102-118,"Lost /
+ Under",1.5,225.5
+MEM,"Nov 09, 2026",@TOR,Won 118-102,"Won /
+ Under",-1.5,225.5
+DAL,"Nov 09, 2026",IND,Won 125-122,"Lost /
+ Over",-4.5,227.5
+DET,"Nov 09, 2026",WAS,Won 122-111,"Won /
+ Over",-9.5,218.5
+IND,"Nov 09, 2026",@DAL,Lost 122-125,"Won /
+ Over",4.5,227.5
+HOU,"Nov 09, 2026",DEN,Won 110-100,"Won /
+ Under",-4.5,224.5
+DEN,"Nov 09, 2026",@HOU,Lost 100-110,"Lost /
+ Under",4.5,224.5
+GSW,"Nov 09, 2026",NOP,Won 138-87,"Won /
+ Under",-10.5,228.5
+NOP,"Nov 09, 2026",@GSW,Lost 87-138,"Lost /
+ Under",10.5,228.5
+WAS,"Nov 09, 2026",@DET,Lost 111-122,"Lost /
+ Over",9.5,218.5
+PHX,"Nov 09, 2026",SAS,Lost 96-122,"Lost /
+ Under",9.5,225.5
+SAS,"Nov 09, 2026",@PHX,Won 122-96,"Won /
+ Under",-9.5,225.5
+CLE,"Nov 09, 2026",@CHA,Lost 112-124,"Lost /
+ Over",-8.5,215.5
+CHA,"Nov 09, 2026",CLE,Won 124-112,"Won /
+ Over",8.5,215.5
+MIL,"Nov 10, 2026",@NYK,Lost 85-117,"Lost /
+ Under",14.5,221.5
+NYK,"Nov 10, 2026",MIL,Won 117-85,"Won /
+ Under",-14.5,221.5
+PHI,"Nov 10, 2026",BOS,Lost 101-123,"Lost /
+ Over",1.5,216.5
+LAC,"Nov 10, 2026",@PHX,Lost 110-133,"Lost /
+ Over",3.5,224.5
+PHX,"Nov 10, 2026",LAC,Won 133-110,"Won /
+ Over",-3.5,224.5
+SAC,"Nov 10, 2026",ORL,Lost 100-107,"Lost /
+ Under",5.5,222.5
+ORL,"Nov 10, 2026",@SAC,Won 107-100,"Won /
+ Under",-5.5,222.5
+MIA,"Nov 10, 2026",@UTA,Won 115-109,"Lost /
+ Under",-8.5,227.5
+UTA,"Nov 10, 2026",MIA,Lost 109-115,"Won /
+ Under",8.5,227.5
+BOS,"Nov 10, 2026",@PHI,Won 123-101,"Won /
+ Over",-1.5,216.5
+OKC,"Nov 10, 2026",@POR,Lost 103-123,"Lost /
+ Under",-1.5,226.5
+POR,"Nov 10, 2026",OKC,Won 123-103,"Won /
+ Under",1.5,226.5
+CHI,"Nov 11, 2026",SAS,Lost 119-124,"Won /
+ Over",15.5,237.5
+BOS,"Nov 11, 2026",@TOR,Won 98-93,"Won /
+ Under",-4.5,215.5
+MEM,"Nov 11, 2026",DEN,Lost 118-123,"Lost /
+ Over",3.5,230.5
+TOR,"Nov 11, 2026",BOS,Lost 93-98,"Lost /
+ Under",4.5,215.5
+DEN,"Nov 11, 2026",@MEM,Won 123-118,"Won /
+ Over",-3.5,230.5
+IND,"Nov 11, 2026",WAS,Won 114-101,"Won /
+ Under",-3.5,227.5
+WAS,"Nov 11, 2026",@IND,Lost 101-114,"Lost /
+ Under",3.5,227.5
+NOP,"Nov 11, 2026",BKN,Lost 111-145,"Lost /
+ Over",-2.5,228.5
+MIL,"Nov 11, 2026",LAL,Lost 112-123,"Won /
+ Over",14.5,230.5
+BKN,"Nov 11, 2026",@NOP,Won 145-111,"Won /
+ Over",2.5,228.5
+LAL,"Nov 11, 2026",@MIL,Won 123-112,"Lost /
+ Over",-14.5,230.5
+SAS,"Nov 11, 2026",@CHI,Won 124-119,"Lost /
+ Over",-15.5,237.5
+POR,"Nov 11, 2026",OKC,Won 118-108,"Won /
+ Over",-2.5,224.5
+OKC,"Nov 11, 2026",@POR,Lost 108-118,"Lost /
+ Over",2.5,224.5
+ORL,"Nov 11, 2026",@UTA,Won 123-108,"Won /
+ Over",-4.5,215.5
+UTA,"Nov 11, 2026",ORL,Lost 108-123,"Lost /
+ Over",4.5,215.5
+GSW,"Nov 11, 2026",@HOU,Lost 108-115,"Lost /
+ Over",6.5,219.5
+HOU,"Nov 11, 2026",GSW,Won 115-108,"Won /
+ Over",-6.5,219.5
+CLE,"Nov 11, 2026",@NYK,Won 115-107,"Won /
+ Over",4.5,220.5
+NYK,"Nov 11, 2026",CLE,Lost 107-115,"Lost /
+ Over",-4.5,220.5
+PHI,"Nov 12, 2026",TOR,Won 123-112,"Won /
+ Over",-7.5,222.5
+DAL,"Nov 12, 2026",@MIN,Lost 94-133,"Lost /
+ Over",5.5,226.5
+MIN,"Nov 12, 2026",DAL,Won 133-94,"Won /
+ Over",-5.5,226.5
+WAS,"Nov 12, 2026",DET,Lost 140-144,"Won /
+ Over",10.5,223.5
+DET,"Nov 12, 2026",@WAS,Won 144-140,"Lost /
+ Over",-10.5,223.5
+PHX,"Nov 12, 2026",CHA,Won 101-96,"Lost /
+ Under",-6.5,214.5
+TOR,"Nov 12, 2026",@PHI,Lost 112-123,"Lost /
+ Over",7.5,222.5
+CHA,"Nov 12, 2026",@PHX,Lost 96-101,"Won /
+ Under",6.5,214.5
+MIL,"Nov 13, 2026",@ORL,Lost 99-107,"Won /
+ Under",9.5,223.5
+ORL,"Nov 13, 2026",MIL,Won 107-99,"Lost /
+ Under",-9.5,223.5
+NYK,"Nov 13, 2026",@IND,Lost 104-106,"Lost /
+ Under",-7.5,218.5
+CLE,"Nov 13, 2026",@MIA,Lost 121-133,"Lost /
+ Over",2.5,234.5
+IND,"Nov 13, 2026",NYK,Won 106-104,"Won /
+ Under",7.5,218.5
+HOU,"Nov 13, 2026",UTA,Won 125-118,"Lost /
+ Over",-15.5,221.5
+NOP,"Nov 13, 2026",MEM,Lost 111-142,"Lost /
+ Over",3.5,235.5
+GSW,"Nov 13, 2026",@SAS,Lost 85-123,"Lost /
+ Under",12.5,217.5
+SAS,"Nov 13, 2026",GSW,Won 123-85,"Won /
+ Under",-12.5,217.5
+MEM,"Nov 13, 2026",@NOP,Won 142-111,"Won /
+ Over",-3.5,235.5
+ATL,"Nov 13, 2026",@CHI,Lost 117-125,"Lost /
+ Under",-6.5,246.5
+CHI,"Nov 13, 2026",ATL,Won 125-117,"Won /
+ Under",6.5,246.5
+UTA,"Nov 13, 2026",@HOU,Lost 118-125,"Won /
+ Over",15.5,221.5
+MIA,"Nov 13, 2026",CLE,Won 133-121,"Won /
+ Over",-2.5,234.5
+POR,"Nov 13, 2026",@SAC,Won 120-107,"Won /
+ Under",-10.5,229.5
+SAC,"Nov 13, 2026",POR,Lost 107-120,"Lost /
+ Under",10.5,229.5
+LAC,"Nov 13, 2026",OKC,Won 113-112,"Won /
+ Over",6.5,221.5
+OKC,"Nov 13, 2026",@LAC,Lost 112-113,"Lost /
+ Over",-6.5,221.5
+NOP,"Nov 14, 2026",DEN,Lost 108-116,"Won /
+ Under",12.5,235.5
+DEN,"Nov 14, 2026",@NOP,Won 116-108,"Lost /
+ Under",-12.5,235.5
+MEM,"Nov 14, 2026",BKN,Won 129-110,"Won /
+ Over",-4.5,223.5
+DET,"Nov 14, 2026",@MIA,Lost 117-137,"Lost /
+ Over",-4.5,228.5
+MIA,"Nov 14, 2026",DET,Won 137-117,"Won /
+ Over",4.5,228.5
+BKN,"Nov 14, 2026",@MEM,Lost 110-129,"Lost /
+ Over",4.5,223.5
+CLE,"Nov 14, 2026",DAL,Won 127-117,"Won /
+ Over",8.5,228.5
+DAL,"Nov 14, 2026",@CLE,Lost 117-127,"Lost /
+ Over",-8.5,228.5
+CHI,"Nov 14, 2026",@MIN,Won 117-106,"Won /
+ Under",16.5,237.5
+MIN,"Nov 14, 2026",CHI,Lost 106-117,"Lost /
+ Under",-16.5,237.5
+PHI,"Nov 15, 2026",IND,Won 131-124,"Lost /
+ Over",-7.5,226.5
+IND,"Nov 15, 2026",@PHI,Lost 124-131,"Won /
+ Over",7.5,226.5
+CHA,"Nov 15, 2026",@LAC,Lost 105-113,"Lost /
+ Over",1.5,214.5
+SAS,"Nov 15, 2026",@UTA,Won 110-102,"Lost /
+ Under",-14.5,222.5
+UTA,"Nov 15, 2026",SAS,Lost 102-110,"Won /
+ Under",14.5,222.5
+LAL,"Nov 15, 2026",@PHX,Won 131-123,"Won /
+ Over",-3.5,226.5
+PHX,"Nov 15, 2026",LAL,Lost 123-131,"Lost /
+ Over",3.5,226.5
+DAL,"Nov 15, 2026",@BOS,Lost 94-131,"Lost /
+ Over",14.5,217.5
+LAC,"Nov 15, 2026",CHA,Won 113-105,"Won /
+ Over",-1.5,214.5
+BOS,"Nov 15, 2026",DAL,Won 131-94,"Won /
+ Over",-14.5,217.5
+TOR,"Nov 15, 2026",NYK,Lost 108-112,"Won /
+ Over",4.5,218.5
+NYK,"Nov 15, 2026",@TOR,Won 112-108,"Lost /
+ Over",-4.5,218.5
+HOU,"Nov 15, 2026",@WAS,Won 147-119,"Won /
+ Over",-8.5,224.5
+WAS,"Nov 15, 2026",HOU,Lost 119-147,"Lost /
+ Over",8.5,224.5
+ATL,"Nov 15, 2026",@MIL,Won 113-106,"Lost /
+ Under",-8.5,233.5
+MIL,"Nov 15, 2026",ATL,Lost 106-113,"Won /
+ Under",8.5,233.5
+SAC,"Nov 15, 2026",OKC,Lost 103-125,"Lost /
+ Over",12.5,221.5
+OKC,"Nov 15, 2026",@SAC,Won 125-103,"Won /
+ Over",-12.5,221.5
+BOS,"Nov 16, 2026",ORL,Lost 105-115,"Lost /
+ Over",-8.5,212.5
+WAS,"Nov 16, 2026",MEM,Lost 120-136,"Lost /
+ Over",3.5,231.5
+CHI,"Nov 16, 2026",@CLE,Lost 115-126,"Lost /
+ Under",8.5,241.5
+MEM,"Nov 16, 2026",@WAS,Won 136-120,"Won /
+ Over",-3.5,231.5
+HOU,"Nov 16, 2026",@MIA,Lost 110-128,"Lost /
+ Over",-1.5,233.5
+MIA,"Nov 16, 2026",HOU,Won 128-110,"Won /
+ Over",1.5,233.5
+CLE,"Nov 16, 2026",CHI,Won 126-115,"Won /
+ Under",-8.5,241.5
+ORL,"Nov 16, 2026",@BOS,Won 115-105,"Won /
+ Over",8.5,212.5
+BKN,"Nov 16, 2026",PHI,Lost 123-135,"Lost /
+ Over",5.5,227.5
+PHI,"Nov 16, 2026",@BKN,Won 135-123,"Won /
+ Over",-5.5,227.5
+MIN,"Nov 16, 2026",POR,Won 106-98,"Won /
+ Under",-2.5,227.5
+POR,"Nov 16, 2026",@MIN,Lost 98-106,"Lost /
+ Under",2.5,227.5
+DEN,"Nov 16, 2026",PHX,Lost 105-117,"Lost /
+ Under",-9.5,229.5
+PHX,"Nov 16, 2026",@DEN,Won 117-105,"Won /
+ Under",9.5,229.5
+NOP,"Nov 16, 2026",GSW,Won 115-94,"Won /
+ Under",3.5,223.5
+GSW,"Nov 16, 2026",@NOP,Lost 94-115,"Lost /
+ Under",-3.5,223.5
+SAS,"Nov 17, 2026",DET,Lost 93-105,"Lost /
+ Under",-9.5,221.5
+DET,"Nov 17, 2026",@SAS,Won 105-93,"Won /
+ Under",9.5,221.5
+NYK,"Nov 17, 2026",@TOR,Won 111-102,"Won /
+ Under",-2.5,215.5
+TOR,"Nov 17, 2026",NYK,Lost 102-111,"Lost /
+ Under",2.5,215.5
+MIN,"Nov 17, 2026",POR,Won 106-105,"Lost /
+ Under",-4.5,225.5
+POR,"Nov 17, 2026",@MIN,Lost 105-106,"Won /
+ Under",4.5,225.5
+LAC,"Nov 17, 2026",UTA,Lost 107-132,"Lost /
+ Over",-5.5,227.5
+CHA,"Nov 17, 2026",@LAL,Lost 114-118,"Won /
+ Over",6.5,221.5
+UTA,"Nov 17, 2026",@LAC,Won 132-107,"Won /
+ Over",5.5,227.5
+LAL,"Nov 17, 2026",CHA,Won 118-114,"Lost /
+ Over",-6.5,221.5
+LAL,"Nov 18, 2026",UTA,Lost 97-109,"Lost /
+ Under",-11.5,229.5
+UTA,"Nov 18, 2026",@LAL,Won 109-97,"Won /
+ Under",11.5,229.5
+GSW,"Nov 18, 2026",@DAL,Lost 94-116,"Lost /
+ Under",5.5,223.5
+DEN,"Nov 18, 2026",BOS,Won 105-101,"Won /
+ Under",2.5,218.5
+ORL,"Nov 18, 2026",PHI,Lost 116-121,"Lost /
+ Over",-4.5,218.5
+MEM,"Nov 18, 2026",@CLE,Won 124-121,"Won /
+ Over",4.5,239.5
+PHI,"Nov 18, 2026",@ORL,Won 121-116,"Won /
+ Over",4.5,218.5
+CLE,"Nov 18, 2026",MEM,Lost 121-124,"Lost /
+ Over",-4.5,239.5
+OKC,"Nov 18, 2026",ATL,Lost 112-117,"Lost /
+ Over",-6.5,228.5
+DAL,"Nov 18, 2026",GSW,Won 116-94,"Won /
+ Under",-5.5,223.5
+HOU,"Nov 18, 2026",@IND,Won 119-104,"Won /
+ Under",-7.5,224.5
+IND,"Nov 18, 2026",HOU,Lost 104-119,"Lost /
+ Under",7.5,224.5
+MIA,"Nov 18, 2026",MIL,Won 137-130,"Lost /
+ Over",-11.5,235.5
+MIL,"Nov 18, 2026",@MIA,Lost 130-137,"Won /
+ Over",11.5,235.5
+ATL,"Nov 18, 2026",@OKC,Won 117-112,"Won /
+ Over",6.5,228.5
+TOR,"Nov 18, 2026",WAS,Lost 99-103,"Lost /
+ Under",-4.5,223.5
+WAS,"Nov 18, 2026",@TOR,Won 103-99,"Won /
+ Under",4.5,223.5
+CHI,"Nov 18, 2026",@BKN,Won 137-107,"Won /
+ Over",1.5,239.5
+BKN,"Nov 18, 2026",CHI,Lost 107-137,"Lost /
+ Over",-1.5,239.5
+NOP,"Nov 18, 2026",DET,Lost 109-122,"Lost /
+ Over",4.5,224.5
+DET,"Nov 18, 2026",@NOP,Won 122-109,"Won /
+ Over",-4.5,224.5
+BOS,"Nov 18, 2026",@DEN,Lost 101-105,"Lost /
+ Under",-2.5,218.5
+PHX,"Nov 18, 2026",@SAC,Won 128-107,"Won /
+ Over",-7.5,226.5
+SAC,"Nov 18, 2026",PHX,Lost 107-128,"Lost /
+ Over",7.5,226.5
