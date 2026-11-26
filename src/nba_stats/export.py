@@ -10,7 +10,7 @@ import pandas as pd
 from nba_stats.boxscores import get_season_player_boxscores, get_season_team_boxscores
 from nba_stats.daily import DailyExport, collect_daily_export
 from nba_stats.odds import get_odds_lines
-from nba_stats.schedules import build_season_league_results, build_season_schedules
+from nba_stats.schedules import build_season_league_results, build_season_schedules, get_game_dates
 from nba_stats.utils import (
     DEFAULT_EXPORT_DIR,
     api_pause,
@@ -36,6 +36,36 @@ UPSERT_KEYS = {"player_boxscores", "team_boxscores"}
 # Current betting lines should not be wiped by historical catch-up exports.
 ODDS_KEYS = {"odds_lines", "odds_summary"}
 
+# Headers written on a day with no games, so NBAUpdater clears Todays_Odds
+# instead of loading the last slate again.
+EMPTY_ODDS_COLUMNS = {
+    "odds_summary": [
+        "game_id", "home_team_id", "away_team_id", "home_tricode", "away_tricode",
+        "home_spread", "away_spread", "home_spread_odds", "away_spread_odds",
+        "over_total", "under_total", "over_odds", "under_odds",
+        "home_moneyline", "away_moneyline", "sportsbook", "espn_event_id",
+    ],
+    "odds_lines": [
+        "game_id", "home_team_id", "away_team_id", "home_tricode", "away_tricode",
+        "market", "sportsbook", "outcome_type", "odds", "spread", "espn_event_id",
+    ],
+}
+
+# How far either side of today the schedule must show games before "none
+# today" is trusted (covers the All-Star break). An empty window means the
+# lookup failed or it is the off-season, and the old odds files are kept.
+NO_GAMES_WINDOW_DAYS = 10
+
+
+def no_games_on(day: date) -> bool:
+    """True only when the schedule has games near `day` but none on it."""
+    window = timedelta(days=NO_GAMES_WINDOW_DAYS)
+    try:
+        days = get_game_dates(day - window, day + window)
+    except Exception:
+        return False
+    return bool(days) and day not in days
+
 
 def _load_existing_csv(path: Path) -> pd.DataFrame | None:
     if not path.exists():
@@ -56,13 +86,22 @@ def write_current_odds_csv(
     Overwrite odds.csv / odds_lines.csv with the current calendar day's slate.
 
     Morning catch-up exports often target yesterday; this still refreshes today's
-    lines so NBAUpdater does not keep a stale odds file.
+    lines so NBAUpdater does not keep a stale odds file. On a day the schedule
+    shows no games, both files are cleared to headers only. If there are no
+    lines for any other reason (not posted yet, feed down), the old files stay.
     """
     target_dir = Path(output_dir)
     target_dir.mkdir(parents=True, exist_ok=True)
     if details is None or summary is None:
         details, summary = get_odds_lines(game_date=date.today())
     written: dict[str, Path] = {}
+    if (summary is None or summary.empty) and no_games_on(date.today()):
+        for key, columns in EMPTY_ODDS_COLUMNS.items():
+            path = target_dir / DAILY_FILES[key]
+            atomic_to_csv(pd.DataFrame(columns=columns), path)
+            written[key] = path
+        print("No games today: odds.csv and odds_lines.csv cleared to headers only.", flush=True)
+        return written
     if summary is not None and not summary.empty:
         path = target_dir / DAILY_FILES["odds_summary"]
         atomic_to_csv(summary, path)
