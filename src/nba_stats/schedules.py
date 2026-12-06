@@ -47,24 +47,34 @@ def get_game_dates(
 def build_season_schedules(
     season: str | None = None,
     game_types: list[str] | None = None,
+    exclude_game_types: list[str] | None = None,
 ) -> pd.DataFrame:
     """
     Build a concatenated team schedule CSV for a season.
 
     One row per team per game (home and away), suitable for schedules.csv.
+
+    Prefer exclude_game_types (e.g. Preseason) over an allowlist so Cup /
+    Rivals Week / international games stay included with regular-season nights.
     """
     season = season or current_season()
     raw = get_season_schedule(season=season)
     if raw.empty:
         return season_schedule_to_team_rows(raw)
 
+    labels_col = raw["gameLabel"].fillna("").astype(str)
     if game_types:
         labels = {label.lower() for label in game_types}
-        mask = raw["gameLabel"].fillna("").astype(str).str.lower().isin(labels)
+        mask = labels_col.str.lower().isin(labels)
         # Treat blank labels as regular season when that filter is requested.
         if "regular season" in labels:
-            mask = mask | raw["gameLabel"].fillna("").astype(str).str.strip().eq("")
+            mask = mask | labels_col.str.strip().eq("")
         raw = raw.loc[mask].copy()
+        labels_col = raw["gameLabel"].fillna("").astype(str)
+
+    if exclude_game_types:
+        excluded = {label.lower() for label in exclude_game_types}
+        raw = raw.loc[~labels_col.str.lower().isin(excluded)].copy()
 
     return season_schedule_to_team_rows(raw)
 

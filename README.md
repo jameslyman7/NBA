@@ -42,9 +42,10 @@ All current files live flat in `data/exports/` (no dated subfolders):
 | `league_results.csv` | **Season-to-date rebuild** on each daily export (reuses on-disk lines) | Identifier, Date, OPP, RESULT, ATS/OU, Spread, Total |
 | `odds_lines.csv` | Always refreshed to **calendar today** at end of `export-daily` / `odds` | Full sportsbook lines by market |
 | `odds.csv` | Always refreshed to **calendar today** at end of `export-daily` / `odds` | One row per game with spread/total/moneyline |
+| `schedules.csv` | Always refreshed (no Preseason; includes NBA Cup) at end of `export-daily` / `update` | Identifier, Date, OPP, Time, Location, Game Type |
 | `scoreboard.csv` | Overwrite | Daily scoreboard rows |
 
-Use either `--date` or `--from` / `--to` (not both). A date with no games (or no final games yet) prints a note and leaves the box score files unchanged; injuries, league_results and today's odds still refresh. `--from` and `--to` must be used together.
+Use either `--date` or `--from` / `--to` (not both). A date with no games (or no final games yet) prints a note and leaves the box score files unchanged; injuries, league_results, schedules, and today's odds still refresh. `--from` and `--to` must be used together.
 
 ### Python API
 

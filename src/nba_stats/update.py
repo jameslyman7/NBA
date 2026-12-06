@@ -26,7 +26,12 @@ from pathlib import Path
 import pandas as pd
 
 from nba_stats.clean_combined_injuries import clean_injuries
-from nba_stats.export import DAILY_FILES, run_daily_export_range, write_current_odds_csv
+from nba_stats.export import (
+    DAILY_FILES,
+    run_daily_export_range,
+    write_current_odds_csv,
+    write_current_schedules_csv,
+)
 from nba_stats.utils import DEFAULT_EXPORT_DIR, atomic_to_csv
 from nba_stats.validate import INJURIES_CLEAN_FILE, PLAYER_FILE, validate_exports
 
@@ -131,10 +136,11 @@ def _with_retries(fn, *, attempts: int, base_delay: float, what: str):
 
 
 def _refresh_today(export_dir: Path) -> None:
-    """Nothing to catch up: still refresh today's odds and ESPN injuries."""
+    """Nothing to catch up: still refresh odds, schedules, and ESPN injuries."""
     from nba_stats.injuries import get_daily_injuries
 
     write_current_odds_csv(export_dir)
+    write_current_schedules_csv(export_dir)
     injuries = get_daily_injuries(game_ids=None, include_espn=True, export_date=date.today())
     if injuries.empty:
         raise RuntimeError("ESPN injury report came back empty; keeping existing file")
@@ -215,7 +221,7 @@ def run_update(
                       n_days, max_days)
             return EXIT_CONFIG
     else:
-        log.info("Plan: already current through %s; refreshing today's odds + injuries only", through)
+        log.info("Plan: already current through %s; refreshing today's odds, schedules + injuries only", through)
 
     if dry_run:
         return EXIT_OK

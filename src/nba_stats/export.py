@@ -113,6 +113,36 @@ def write_current_odds_csv(
     return written
 
 
+def write_current_schedules_csv(
+    output_dir: Path | str,
+    *,
+    season: str | None = None,
+    game_types: list[str] | None = None,
+    exclude_game_types: list[str] | None = None,
+) -> Path:
+    """
+    Overwrite schedules.csv with the current season team schedule.
+
+    Defaults to everything except Preseason (keeps NBA Cup, Rivals Week, etc.).
+    Called from daily export / update so postponed/rescheduled games stay current
+    without a manual season export.
+    """
+    target_dir = Path(output_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    season = season or current_season()
+    # Exclude Preseason unless the caller passes an explicit allow/deny list.
+    if game_types is None and exclude_game_types is None:
+        exclude_game_types = ["Preseason"]
+    df = build_season_schedules(
+        season=season,
+        game_types=game_types,
+        exclude_game_types=exclude_game_types,
+    )
+    path = target_dir / "schedules.csv"
+    atomic_to_csv(df, path)
+    return path
+
+
 def refresh_season_league_results_csv(
     output_dir: Path | str,
     season: str | None = None,
@@ -246,6 +276,7 @@ def run_daily_export(
     refresh_league_results: bool = True,
     write_odds: bool | None = None,
     refresh_todays_odds: bool = True,
+    refresh_schedules: bool = True,
 ) -> tuple[DailyExport, dict[str, Path]]:
     """Collect and export daily NBA data in one call."""
     export_date = parse_game_date(game_date)
@@ -292,6 +323,13 @@ def run_daily_export(
         else:
             print("Refreshing today's odds.csv...", flush=True)
             paths.update(write_current_odds_csv(target_dir))
+
+    if refresh_schedules:
+        print("Refreshing schedules.csv...", flush=True)
+        paths["schedules"] = write_current_schedules_csv(
+            target_dir,
+            season=current_season(export_date),
+        )
     return export, paths
 
 
@@ -306,9 +344,8 @@ def run_daily_export_range(
     flat output directory.
 
     Player and team boxscores are upserted per day. league_results is rebuilt
-    once at the end for the full season-to-date. odds.csv is refreshed to the
-    current calendar day's slate once at the end. Injuries/scoreboard reflect
-    the last day.
+    once at the end for the full season-to-date. odds.csv and schedules.csv are
+    refreshed once at the end. Injuries/scoreboard reflect the last day.
     """
     start = parse_game_date(start_date)
     end = parse_game_date(end_date)
@@ -328,6 +365,7 @@ def run_daily_export_range(
             refresh_league_results=False,
             write_odds=False,
             refresh_todays_odds=False,
+            refresh_schedules=False,
         )
         if not export.odds_summary.empty:
             last_odds[current] = export.odds_summary
@@ -345,9 +383,12 @@ def run_daily_export_range(
     )
     print("Refreshing today's odds.csv...", flush=True)
     odds_paths = write_current_odds_csv(target_dir)
+    print("Refreshing schedules.csv...", flush=True)
+    schedule_path = write_current_schedules_csv(target_dir, season=season)
     for paths in results.values():
         paths["league_results"] = league_path
         paths.update(odds_paths)
+        paths["schedules"] = schedule_path
     return results
 
 

@@ -1,9 +1,15 @@
 game_id,home_team_id,away_team_id,home_tricode,away_tricode,market,sportsbook,outcome_type,odds,spread,espn_event_id
-,29,9,MEM,GSW,spread,Draft Kings,home,-110.0,-7.5,401910019
-,29,9,MEM,GSW,total,Draft Kings,over,-114.0,226.5,401910019
-,15,22,MIL,POR,spread,Draft Kings,home,-112.0,10.5,401910020
-,15,22,MIL,POR,total,Draft Kings,over,-105.0,228.5,401910020
-,16,18,MIN,NYK,spread,Draft Kings,home,-110.0,1.5,401910021
-,16,18,MIN,NYK,total,Draft Kings,over,-107.0,217.5,401910021
-,24,12,SAS,LAC,spread,Draft Kings,home,-115.0,-15.5,401910022
-,24,12,SAS,LAC,total,Draft Kings,over,-110.0,226.5,401910022
+,10,21,HOU,PHX,spread,Draft Kings,home,-111.0,-9.5,401937096
+,10,21,HOU,PHX,total,Draft Kings,over,-108.0,220.5,401937096
+,26,15,UTA,MIL,spread,Draft Kings,home,-108.0,-3.5,401937097
+,26,15,UTA,MIL,total,Draft Kings,over,-112.0,230.5,401937097
+,5,19,CLE,ORL,spread,Draft Kings,home,-116.0,-1.5,401937098
+,5,19,CLE,ORL,total,Draft Kings,over,-108.0,223.5,401937098
+,18,27,NYK,WAS,spread,Draft Kings,home,-108.0,-10.5,401937099
+,18,27,NYK,WAS,total,Draft Kings,over,-110.0,218.5,401937099
+,16,12,MIN,LAC,spread,Draft Kings,home,-108.0,-7.5,401937100
+,16,12,MIN,LAC,total,Draft Kings,over,-113.0,217.5,401937100
+,25,13,OKC,LAL,spread,Draft Kings,home,-116.0,2.5,401937101
+,25,13,OKC,LAL,total,Draft Kings,over,-115.0,224.5,401937101
+,7,23,DEN,SAC,spread,Draft Kings,home,-103.0,-14.5,401937102
+,7,23,DEN,SAC,total,Draft Kings,over,-105.0,229.5,401937102
